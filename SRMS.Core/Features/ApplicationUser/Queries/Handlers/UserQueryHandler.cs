@@ -17,7 +17,7 @@ namespace SRMS.Core.Features.ApplicationUser.Queries.Handlers
     public class UserQueryHandler : ResponseHandler,
          IRequestHandler<GetUserPaginationQuery, PaginatedResult<UserDTOs>>,
          IRequestHandler<GetUserByIdQuery, Response<GetUserByIdResponse>>,
-        IRequestHandler<GetAllUserQuery, Response<UserRespone> >
+        IRequestHandler<GetAllUserQuery, Response<UserViewResponse> >
     {
         #region Fields
         private readonly ISystemServiceManager _systemServiceManager;
@@ -58,11 +58,13 @@ namespace SRMS.Core.Features.ApplicationUser.Queries.Handlers
             return Success<GetUserByIdResponse>(list);
         }
 
-        public async Task<Response<UserRespone>> Handle(GetAllUserQuery request, CancellationToken cancellationToken)
+        public async Task<Response<UserViewResponse>> Handle(GetAllUserQuery request, CancellationToken cancellationToken)
         {
             List<UserRespone> result = await _systemServiceManager.userPartyDetailsService.GetAllAsync();
-           
-            return Success<UserRespone>(result);
+
+            List<UserViewResponse> list = _mapper.Map<List<UserViewResponse>>(result);
+
+            return Success<UserViewResponse>(list);
         }
         #endregion
     }

@@ -10,6 +10,7 @@ namespace SRMS.Core.Mapping.ApplicationUserMapping
             GetUserPaginationMapping();
             GetUserByIdMapping();
             UpdateUserMapping();
+            GetAllUserQueryMapping();
         }
     }
 }
