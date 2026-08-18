@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\i18n\ar-YE.json" />
+    <None Remove="Resources\i18n\en-US.json" />
+    <None Remove="Resources\i18n\zh-CN.json" />
+    <None Remove="Resources\i18n\zh-TW.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\i18n\ar-YE.json" />
+    <EmbeddedResource Include="Resources\i18n\en-US.json" />
+    <EmbeddedResource Include="Resources\i18n\zh-CN.json" />
+    <EmbeddedResource Include="Resources\i18n\zh-TW.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Autofac" Version="7.1.0" />
+    <PackageReference Include="AutoMapper" Version="16.0.0" />
+    <PackageReference Include="FluentValidation" Version="12.1.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.0" />
+    <PackageReference Include="MediatR" Version="13.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.0" />
+    <PackageReference Include="Microsoft.Extensions.Localization" Version="9.0.11" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="9.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SRMS.Data\SRMS.Data.csproj" />
+    <ProjectReference Include="..\SRMS.Infrustructure\SRMS.Infrustructure.csproj" />
+    <ProjectReference Include="..\SRMS.Service\SRMS.Service.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\EmployeeCore\Commands\" />
+    <Folder Include="Features\KitchenDepartmentCore\Commands\" />
+    <Folder Include="Features\OrderMenuCore\Commands\Validator\" />
+    <Folder Include="Mapping\OrderMenuMapping\Commands\" />
+  </ItemGroup>
+
+</Project>
