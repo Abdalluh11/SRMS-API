@@ -1,55 +1,55 @@
-﻿//using AutoMapper;
-//using MediatR;
-//using Microsoft.Extensions.Localization;
-//using SRMS.Core.Bases;
-//using SRMS.Core.Features.Authentication.Queries.Models;
-//using SRMS.Core.Features.CustomerCore.Queries.Responses;
-//using SRMS.Core.Features.EmployeeCore.Queries.Models;
-//using SRMS.Core.Features.EmployeeCore.Queries.Responses;
-//using SRMS.Core.Resources;
-//using SRMS.Data.DTOs;
-//using SRMS.Data.Entities;
-//using SRMS.Infrustructure.Abstracts;
-//using SRMS.Infrustructure.Repositories;
-//using System;
-//using System.Collections.Generic;
-//using System.Linq;
-//using System.Text;
-//using System.Threading.Tasks;
+﻿using AutoMapper;
+using MediatR;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
+using SRMS.Core.Bases;
+using SRMS.Core.Features.ApplicationUser.Queries.Results;
+using SRMS.Core.Features.EmployeeCore.Queries.Models;
+using SRMS.Core.Features.EmployeeCore.Queries.Responses;
+using SRMS.Core.Resources;
+using SRMS.Data.DTOs;
+using SRMS.Data.Entities.Identity;
+using SRMS.Data.Entities.ViewModels;
+using SRMS.Infrustructure.Abstracts;
+using SRMS.Service.Abstracts;
 
-//namespace SRMS.Core.Features.EmployeeCore.Queries.Handlers
-//{
-//    public class EmployeeQueryHandler: ResponseHandler,
-//     IRequestHandler<GetAllEmployeeQuery, Response<GetAllEmployeeResponse>>
-//        {
 
-//        #region Fields
-//        private readonly IStringLocalizer<SharedResources> _stringLocalizer;
-//        private readonly IUserViewRepository _userViewRepository;
-//        private readonly IMapper _mapper;
-//        #endregion
+namespace SRMS.Core.Features.EmployeeCore.Queries.Handlers
+{
+    public class EmployeeQueryHandler : ResponseHandler,
+     IRequestHandler<GetAllEmployeeQuery, Response<GetAllEmployeeResponse>>
+    {
 
-//        #region Constructors
-//        public EmployeeQueryHandler(IStringLocalizer<SharedResources> stringLocalizer,
-//                                    IMapper mapper,
-//                                    IUserViewRepository userViewRepository     ) : base(stringLocalizer)
-//        {
-//            _stringLocalizer = stringLocalizer;
-//            _userViewRepository = userViewRepository;
-//            _mapper = mapper;
-//        }
-//             #endregion
+        #region Fields
+        private readonly ISystemServiceManager _systemServiceManager;
+        private readonly IMapper _mapper;
+        private readonly IStringLocalizer<SharedResources> _sharedResources;
+        #endregion
 
-//        public async Task<Response<GetAllEmployeeResponse>> Handle(GetAllEmployeeQuery request, CancellationToken cancellationToken)
-//        {
-//            var result = await _userViewRepository.GetAllEmployee();
-//            List<GetAllEmployeeResponse> employee = _mapper.Map<List<GetAllEmployeeResponse>>(request);
-//            return Success<GetAllEmployeeResponse>(employee);
-//        } 
-            
-//    }
-       
+        #region Constructors
+        public EmployeeQueryHandler(IStringLocalizer<SharedResources> stringLocalizer,
+                                   ISystemServiceManager systemServiceManager,
+                                   IMapper mapper
+            ) : base(stringLocalizer)
+        {
+            _mapper = mapper;
+            _sharedResources = stringLocalizer;
+            _systemServiceManager = systemServiceManager;
+        }
+        #endregion
 
-//}
-        
+        public async Task<Response<GetAllEmployeeResponse>> Handle(GetAllEmployeeQuery request, CancellationToken cancellationToken)
+        {
+            List<UserRespone> result = await _systemServiceManager.userPartyDetailsService.GetEmployeesAsync();
+
+            List<GetAllEmployeeResponse> list = _mapper.Map<List<GetAllEmployeeResponse>>(result);
+
+            return Success<GetAllEmployeeResponse>(list);
+        }
+
+    }
+
+
+}
+
 

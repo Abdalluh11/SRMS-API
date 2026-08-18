@@ -14,7 +14,7 @@ namespace SRMS.Data.DTOs
         public string Email { get; set; } = null!;
         public string? PhoneNumber { get; set; }
         public bool IsActive { get; set; } = true;
-
+        public string? RoleName { get; set; }
         public string? SystemUser { get; set; }
         public int? PartyId { get; set; }
         public string? PartyType { get; set; }

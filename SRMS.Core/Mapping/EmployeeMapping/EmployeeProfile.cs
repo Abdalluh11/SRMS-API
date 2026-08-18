@@ -11,7 +11,7 @@ namespace SRMS.Core.Mapping.EmployeeMapping
     {
         public EmployeeProfile()
         {
-            //GetAllEmployeeQueryMapping();
+            GetAllEmployeeQueryMapping();
         }
     }
 }

@@ -11,9 +11,8 @@ namespace SRMS.Core.Features.EmployeeCore.Queries.Responses
         public int? UserId { get; set; } 
         public string? UserName { get; set; }
         public string? Email { get; set; }
-        public string userType { get; set; } = string.Empty;
+        //public string? SystemUser { get; set; }
         public bool? IsActive { get; set; }
-
         // 2. Role
         public string? RoleName { get; set; }
 
@@ -21,23 +20,25 @@ namespace SRMS.Core.Features.EmployeeCore.Queries.Responses
         public string? FirstName { get; set; }
         public string? MiddleName { get; set; }
         public string? LastName { get; set; }
-        public string? PartyType { get; set; }
+        //public string? PartyType { get; set; }
 
         // 4. PartiesPhone
-        public string? Phone { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? Phones { get; set; }
 
-        // 5. PartiesAddress
-        public string? City { get; set; }
-        public string? Street { get; set; }
-        public string? ApartmentNumber { get; set; }
+        //// 5. PartiesAddress
+        //public string? City { get; set; }
+        //public string? Street { get; set; }
+        //public string? ApartmentNumber { get; set; }
 
+       public string? Addresses { get; set; }
         // 6. Employee
         public decimal? Salary { get; set; }
         public DateTime HireDate { get; set; }
         public string? ImageUrl { get; set; }
         public string? JobName { get; set; }
-        public int? DepartmentId { get; set; }
-        public int? empAccountId { get; set; }
+        public string? DepartmentName { get; set; }
+        public int? AccountId { get; set; }
 
         // 7. Cashier
         public bool? LocalFlag { get; set; }
@@ -48,6 +49,6 @@ namespace SRMS.Core.Features.EmployeeCore.Queries.Responses
         public string? LicnseNumber { get; set; }
         public bool? DeliveryTakeaway_Flag { get; set; }
         public bool? Waiter_Flag { get; set; }
-        public string? statusDelivery { get; set; }
+        public string? DeliveryStatus { get; set; }
     }
 }

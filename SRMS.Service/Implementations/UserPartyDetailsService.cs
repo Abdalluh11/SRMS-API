@@ -23,6 +23,10 @@ namespace SRMS.Service.Implementations
           return await _systemRepositoryManager.userPartyDetailsRepository.GetAllAsync(); 
         }
 
+        public async Task<List<UserRespone>> GetEmployeesAsync()
+        {
+            return await _systemRepositoryManager.userPartyDetailsRepository.GetEmployeesAsync();
+        }
 
         public IQueryable<UserPartyDetails> GetQueryable()
         {
@@ -43,11 +47,7 @@ namespace SRMS.Service.Implementations
              .ToListAsync();
         }
 
-        public async Task<List<UserPartyDetails>> GetEmployeesAsync()
-        {
-            return await _systemRepositoryManager.userPartyDetailsRepository.GetTableNoTracking().Where(x => x.EmployeeId != null).ToListAsync();
-        }
-
+     
         public async Task<List<UserPartyDetails>> GetSuppliersAsync()
         {
             return await _systemRepositoryManager.userPartyDetailsRepository.GetTableNoTracking()

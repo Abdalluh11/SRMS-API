@@ -12,8 +12,9 @@ namespace SRMS.Infrustructure.Abstracts
     public interface IUserPartyDetailsRepository : IGenericRepositoryAsync<UserPartyDetails>
     {
         Task<List<UserRespone>> GetAllAsync();
+        Task<List<UserRespone>> GetEmployeesAsync();
         //Task<UserPartyDetails?> GetByIdAsync(string userId);
-        //Task<List<UserPartyDetails>> GetEmployeesAsync();
+
         //Task<List<UserPartyDetails>> GetCustomersAsync();
         //Task<List<UserPartyDetails>> GetSuppliersAsync();
         //Task<List<UserPartyDetails>> SearchAsync(string search);
