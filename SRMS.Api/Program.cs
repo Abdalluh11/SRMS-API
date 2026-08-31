@@ -2,6 +2,8 @@
 
 //  C: \Users\Abdul\Projects\Project\
 
+using Autofac;
+using Autofac.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -66,10 +68,21 @@ builder.Services.AddCors(options =>
 
 #region Dependency Injections
 
+builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
+
+// Call ConfigureContainer on the Host sub property 
+builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
+{
+    // ====================== Infrastrucure ==========================
+    builder.RegisterModule(new SRMS.Infrustructure.MainModule());
+    // ====================== Infrastrucure ==========================
+    builder.RegisterModule(new SRMS.Service.MainModule());
+});
+
 builder.Services.AddServiceRegisteration(builder.Configuration).AddApiDependencies()
-.AddServiceDependencies()
-.AddCoreDependencies()
-.AddInfrustructureDependencies();
+//.AddServiceDependencies()
+.AddCoreDependencies();
+//.AddInfrustructureDependencies();
 #endregion
 
 

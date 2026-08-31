@@ -77,7 +77,7 @@ namespace SRMS.Infrustructure
 
 
 
-               // ✨✨ إضافة هذا الجزء لدعم SignalR ✨✨
+               //إضافة هذا الجزء لدعم SignalR 
 
                x.Events = new Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerEvents
                {
