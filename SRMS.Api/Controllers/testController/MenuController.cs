@@ -14,6 +14,13 @@ namespace SRMS.Api.Controllers
                 {
                     new
                     {
+                        route = "employees",
+                        name = "الموظفون",
+                        type = "link",
+                        icon = "groups"
+                    },
+                    new
+                    {
                         route = "testuser",
                         name = "testuser",
                         type = "link",
