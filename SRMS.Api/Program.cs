@@ -42,7 +42,10 @@ var configuration = builder.Configuration;
 builder.Services.AddSwaggerGen();
 //builder.Services.AddSignalR();
 // Add CORS
-var corsOrigins = configuration["CORS_ORIGINS"]?.Split(",") ?? new[] { "http://localhost:4200" };
+var configuredCorsOrigins = configuration["CORS_ORIGINS"]?.Split(",", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+var corsOrigins = configuredCorsOrigins is { Length: > 0 }
+    ? configuredCorsOrigins
+    : new[] { "http://localhost:4200" };
 //builder.Services.AddCors(options =>
 //{
 //    options.AddPolicy("AllowAll", policy =>
@@ -59,7 +62,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("Angular", policy =>
     {
         policy
-            .WithOrigins("http://localhost:4200")
+            .WithOrigins(corsOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
