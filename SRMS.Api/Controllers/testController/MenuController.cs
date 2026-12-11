@@ -22,51 +22,86 @@ namespace SRMS.Api.Controllers
                     new
                     {
                         route = "testuser",
-                        name = "testuser",
+                        name = "مستخدمو النظام",
                         type = "link",
                         icon = "test"
                     },
                     new
                     {
                         route = "roles",
-                        name = "roles",
+                        name = "الأدوار والصلاحيات",
                         type = "link",
                         icon = "admin_panel_settings"
                     },
                     new
                     {
                         route = "DepartmentEmployee",
-                        name = "DepartmentEmployee",
+                        name = "الأقسام",
                         type = "link",
                         icon = "department"
                     },
                     new
                     {
-                        route = "departmentemp",
-                        name = "departmentemp",
-                        type = "link",
-                        icon = "dept"
-                    },
-                    new
-                    {
                         route = "departmentemployeecrud",
-                        name = "departmentEmployeeCrud",
+                        name = "إدارة الأقسام",
                         type = "link",
                         icon = "dept"
                     },
                     new
                     {
                         route = "bank",
-                        name = "bank",
+                        name = "البنوك",
                         type = "link",
                         icon = "bank"
                     },
                     new
                     {
                         route = "unitmeasure",
-                        name = "unitmeasure",
+                        name = "وحدات القياس",
                         type = "link",
                         icon = "bank"
+                    },
+                    new
+                    {
+                        route = "dashboard",
+                        name = "لوحة المعلومات",
+                        type = "link",
+                        icon = "dashboard"
+                    },
+                    new
+                    {
+                        route = "products",
+                        name = "المنتجات",
+                        type = "link",
+                        icon = "inventory_2"
+                    },
+                    new
+                    {
+                        route = "inventory",
+                        name = "المخزون",
+                        type = "link",
+                        icon = "warehouse"
+                    },
+                    new
+                    {
+                        route = "orders",
+                        name = "الطلبات",
+                        type = "link",
+                        icon = "receipt_long"
+                    },
+                    new
+                    {
+                        route = "kitchen",
+                        name = "شاشة المطبخ",
+                        type = "link",
+                        icon = "soup_kitchen"
+                    },
+                    new
+                    {
+                        route = "kitchen-departments",
+                        name = "أقسام المطبخ",
+                        type = "link",
+                        icon = "restaurant"
                     }
                 }
             };
