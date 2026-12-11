@@ -30,7 +30,7 @@ namespace SRMS.Api.Controllers
         }
 
         // GET: /productsizes/5
-        [HttpGet("/productsizes/${productId}")]
+        [HttpGet("/productsizes/{productId}")]
         public async Task<IActionResult> GetProductSizes([FromRoute] int productId)
         {
           

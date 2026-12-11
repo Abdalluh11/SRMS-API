@@ -146,7 +146,7 @@ namespace SRMS.Controllers
     
 
       // GET: api/Products/5
-        [HttpGet("/products/department/${departmentId}")]
+        [HttpGet("/products/department/{departmentId}")]
         public async Task<IActionResult> GetProductByDepartment([FromRoute] int departmentId)
         {
             var query = new GetProductByDepartmentQuery(departmentId);
