@@ -48,6 +48,7 @@
         public const string FailedToRemoveOldClaims = "FailedToRemoveOldClaims";
         public const string Email = "Email";
         public const string Message = "Message";
+        public const string Suppliers = "Suppliers";
         public const string SendEmailFailed = "SendEmailFailed";
         public const string EmailNotConfirmed = "EmailNotConfirmed";
         public const string TryToRegisterAgain = "TryToRegisterAgain";

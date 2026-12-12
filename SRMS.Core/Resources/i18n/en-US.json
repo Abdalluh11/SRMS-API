@@ -34,6 +34,7 @@
     "CreateOrder": "Create Order",
     "dispensing": "dispensing",
     "inventory": "inventory",
+    "suppliers": "Suppliers",
     "alerts": "alerts",
     "onlineorder": "onlineorder",
     "takeawaycashier": "takeawaycashier",

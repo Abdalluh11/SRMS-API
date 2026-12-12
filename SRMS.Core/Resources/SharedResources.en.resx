@@ -273,4 +273,7 @@
   <data name="UserNameIsNotExist" xml:space="preserve">
     <value>UserName Is Not Exist</value>
   </data>
+  <data name="Suppliers" xml:space="preserve">
+    <value>Suppliers</value>
+  </data>
 </root>

@@ -273,4 +273,7 @@
   <data name="UserNameIsNotExist" xml:space="preserve">
     <value>اسم المستخدم هذا  غير موجود </value>
   </data>
+  <data name="Suppliers" xml:space="preserve">
+    <value>الموردين</value>
+  </data>
 </root>
