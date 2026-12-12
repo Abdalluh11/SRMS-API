@@ -1,5 +1,6 @@
 ﻿
 using SRMS.Data.Entities;
+using SRMS.Service.Enums;
 namespace SRMS.Service.Abstracts
 {
     public interface IDepartmentEmployeeService
@@ -14,7 +15,8 @@ namespace SRMS.Service.Abstracts
         public Task<string> EditAsync(DepartmentEmployee dept);
         public Task<string> DeleteAsync(DepartmentEmployee dept);
         public Task<bool> ExistsByIdAsync(int id);
-        public Task<string> DeleteByIdAsync(int id);
+        public Task<DepartmentEmployeeOperationResult> DeleteByIdAsync(int id);
+        public Task<DepartmentEmployeeOperationResult> AssignEmployeeToDepartmentAsync(int employeeId, int departmentId);
 
         //public Task<string> DeleteByNameAsync(string name);
         public IQueryable<DepartmentEmployee> GetQueryable();

@@ -52,16 +52,9 @@ namespace SRMS.Api.Controllers
                     new
                     {
                         route = "DepartmentEmployee",
-                        name = "الأقسام",
+                        name = "إدارة أقسام الموظفين",
                         type = "link",
                         icon = "department"
-                    },
-                    new
-                    {
-                        route = "departmentemployeecrud",
-                        name = "إدارة الأقسام",
-                        type = "link",
-                        icon = "dept"
                     },
                     new
                     {

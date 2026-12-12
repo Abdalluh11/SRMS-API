@@ -16,7 +16,8 @@ namespace SRMS.Core.Features.DepartmentEmployeeCore.Queries.Handlers
     public class DepartmentEmployeeQueryHandler : ResponseHandler,
         IRequestHandler<GetDepartmentEmployeePaginationQuery, PaginatedResult<GetDepartmentEmployeePaginationResponse>>,
         IRequestHandler<GetDepartmentEmployeeByIdQuery, Response<GetDepartmentEmployeeByIdResponse>>,
-        IRequestHandler<GetAllDepartmentEmployeeQuery, Response<GetDepartmentEmployeeByIdResponse>>
+        IRequestHandler<GetAllDepartmentEmployeeQuery, Response<GetDepartmentEmployeeByIdResponse>>,
+        IRequestHandler<GetDepartmentEmployeeAssignmentsQuery, Response<DepartmentEmployeeAssignmentResponse>>
     {
 
 
@@ -24,18 +25,21 @@ namespace SRMS.Core.Features.DepartmentEmployeeCore.Queries.Handlers
         private readonly IDepartmentEmployeeService _departmentEmployeeService;
         private readonly IMapper _mapper;
         private readonly IStringLocalizer<SharedResources> _sharedResources;
+        private readonly IUserPartyDetailsService _userPartyDetailsService;
         #endregion
 
         #region Constructor
         public DepartmentEmployeeQueryHandler(
             IDepartmentEmployeeService departmentEmployeeService,
             IMapper mapper,
-            IStringLocalizer<SharedResources> stringLocalizer)
+            IStringLocalizer<SharedResources> stringLocalizer,
+            IUserPartyDetailsService userPartyDetailsService)
             : base(stringLocalizer)
         {
             _departmentEmployeeService = departmentEmployeeService;
             _mapper = mapper;
             _sharedResources = stringLocalizer;
+            _userPartyDetailsService = userPartyDetailsService;
         }
         #endregion
 
@@ -74,6 +78,26 @@ namespace SRMS.Core.Features.DepartmentEmployeeCore.Queries.Handlers
             List<GetDepartmentEmployeeByIdResponse> list = _mapper.Map<List<GetDepartmentEmployeeByIdResponse>>(result);
 
             return Success<GetDepartmentEmployeeByIdResponse>(list);
+        }
+
+        public async Task<Response<DepartmentEmployeeAssignmentResponse>> Handle(GetDepartmentEmployeeAssignmentsQuery request, CancellationToken cancellationToken)
+        {
+            var employees = await _userPartyDetailsService.GetEmployeesAsync();
+            var result = employees
+                .Where(employee => employee.EmployeeId.HasValue && employee.EmployeeId.Value > 0)
+                .Select(employee => new DepartmentEmployeeAssignmentResponse
+                {
+                    EmployeeId = employee.EmployeeId!.Value,
+                    UserId = employee.UserId,
+                    UserName = employee.UserName,
+                    FullName = employee.FullName,
+                    JobName = employee.JobName,
+                    DepartmentId = employee.DepartmentId,
+                    DepartmentName = employee.DepartmentName
+                })
+                .ToList();
+
+            return Success(result);
         }
 
 

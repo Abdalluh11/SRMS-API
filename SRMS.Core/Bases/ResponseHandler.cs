@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Localization;
 using SRMS.Core.Resources;
+using System.Net;
 
 namespace SRMS.Core.Bases
 {
@@ -13,38 +14,51 @@ namespace SRMS.Core.Bases
             return new Response<T>()
             {
                 Data = list,
-                StatusCode = System.Net.HttpStatusCode.OK,
+                StatusCode = HttpStatusCode.OK,
                 Succeeded = true,
                 Message = Message == string.Empty ? _stringLocalizer[SharedResourcesKeys.Deleted] : Message
             };
         }
+
         public Response<T> Success<T>(List<T> entity, object? Meta = null)
         {
             return new Response<T>()
             {
                 Data = entity,
-                StatusCode = System.Net.HttpStatusCode.OK,
+                StatusCode = HttpStatusCode.OK,
                 Succeeded = true,
                 Message = _stringLocalizer[SharedResourcesKeys.Success],
                 Meta = Meta
             };
         }
+
         public Response<T> Unauthorized<T>(string Message = " ")
         {
             return new Response<T>()
             {
-                StatusCode = System.Net.HttpStatusCode.Unauthorized,
+                StatusCode = HttpStatusCode.Unauthorized,
                 Succeeded = true,
                 Message = Message == string.Empty ? _stringLocalizer[SharedResourcesKeys.UnAuthorized] : Message
             };
         }
+
         public Response<T> BadRequest<T>(string Message = " ")
         {
             return new Response<T>()
             {
-                StatusCode = System.Net.HttpStatusCode.BadRequest,
+                StatusCode = HttpStatusCode.BadRequest,
                 Succeeded = false,
                 Message = Message == string.Empty ? _stringLocalizer[SharedResourcesKeys.BadRequest] : Message
+            };
+        }
+
+        public Response<T> Conflict<T>(string Message)
+        {
+            return new Response<T>()
+            {
+                StatusCode = HttpStatusCode.Conflict,
+                Succeeded = false,
+                Message = Message
             };
         }
 
@@ -52,18 +66,17 @@ namespace SRMS.Core.Bases
         {
             return new Response<T>()
             {
-                StatusCode = System.Net.HttpStatusCode.UnprocessableEntity,
+                StatusCode = HttpStatusCode.UnprocessableEntity,
                 Succeeded = false,
                 Message = Message == string.Empty ? _stringLocalizer[SharedResourcesKeys.UnprocessableEntity] : Message
             };
         }
 
-
         public Response<T> NotFound<T>(string message = " ")
         {
             return new Response<T>()
             {
-                StatusCode = System.Net.HttpStatusCode.NotFound,
+                StatusCode = HttpStatusCode.NotFound,
                 Succeeded = false,
                 Message = message == string.Empty ? _stringLocalizer[SharedResourcesKeys.NotFound] : message
             };
@@ -74,7 +87,7 @@ namespace SRMS.Core.Bases
             return new Response<T>()
             {
                 Data = entity,
-                StatusCode = System.Net.HttpStatusCode.Created,
+                StatusCode = HttpStatusCode.Created,
                 Succeeded = true,
                 Message = _stringLocalizer[SharedResourcesKeys.Created],
                 Meta = Meta
@@ -87,12 +100,10 @@ namespace SRMS.Core.Bases
             return new Response<T>()
             {
                 Data = entity,
-                StatusCode = System.Net.HttpStatusCode.OK,
+                StatusCode = HttpStatusCode.OK,
                 Succeeded = true,
-                Message = _stringLocalizer[SharedResourcesKeys.Success]
+                Message = Message == " " ? _stringLocalizer[SharedResourcesKeys.Success] : Message
             };
         }
     }
-
-
 }
