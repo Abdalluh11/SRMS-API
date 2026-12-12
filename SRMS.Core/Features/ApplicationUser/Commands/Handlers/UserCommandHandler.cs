@@ -73,18 +73,35 @@ namespace SRMS.Core.Features.ApplicationUser.Commands.Handlers
             var oldUser = await _userManager.FindByIdAsync(request.Id.ToString());
             //if Not Exist notfound
             if (oldUser == null) return NotFound<string>();
-            //mapping
-            var newUser = _mapper.Map(request, oldUser);
-
             //if username is Exist
-            var userByUserName = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == newUser.UserName && x.Id != newUser.Id);
+            var userByUserName = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == request.UserName && x.Id != request.Id);
             //username is Exist
             if (userByUserName != null) return BadRequest<string>(_sharedResources[SharedResourcesKeys.UserNameIsExist]);
 
-            //update
-            var result = await _userManager.UpdateAsync(newUser);
-            //result is not success
-            if (!result.Succeeded) return BadRequest<string>(_sharedResources[SharedResourcesKeys.UpdateFailed]);
+            if (oldUser.SystemUser != "Party")
+            {
+                var newUser = _mapper.Map(request, oldUser);
+                var result = await _userManager.UpdateAsync(newUser);
+                if (!result.Succeeded) return BadRequest<string>(_sharedResources[SharedResourcesKeys.UpdateFailed]);
+                return Updated<string>((string)_sharedResources[SharedResourcesKeys.Updated]);
+            }
+
+            var updateResult = await _applicationUserService.EditAsync(new UserDTOs
+            {
+                id = request.Id,
+                UserName = request.UserName,
+                Email = request.Email ?? oldUser.Email!,
+                Phone = request.PhoneNumber,
+                FirstName = request.FirstName,
+                MiddleName = request.MiddleName,
+                LastName = request.LastName,
+                City = request.City,
+                Street = request.Street,
+                ApartmentNumber = request.ApartmentNumber,
+                UserType = oldUser.SystemUser,
+                PartyTypePos = "Supplier"
+            });
+            if (updateResult != "Success") return BadRequest<string>(_sharedResources[SharedResourcesKeys.UpdateFailed]);
             //message
             return Updated<string>((string)_sharedResources[SharedResourcesKeys.Updated]);
         }
@@ -95,10 +112,14 @@ namespace SRMS.Core.Features.ApplicationUser.Commands.Handlers
             var user = await _userManager.FindByIdAsync(request.Id.ToString());
             //if Not Exist notfound
             if (user == null) return NotFound<string>();
-            //Delete the User
-            var result = await _userManager.DeleteAsync(user);
-            //in case of Failure
-            if (!result.Succeeded) return BadRequest<string>(_sharedResources[SharedResourcesKeys.DeletedFailed]);
+            if (user.SystemUser != "Party")
+            {
+                var result = await _userManager.DeleteAsync(user);
+                if (!result.Succeeded) return BadRequest<string>(_sharedResources[SharedResourcesKeys.DeletedFailed]);
+                return Deleted<string>((string)_sharedResources[SharedResourcesKeys.Deleted]);
+            }
+            var deleteResult = await _applicationUserService.DeleteAsync(user.Id);
+            if (deleteResult != "Success") return BadRequest<string>(_sharedResources[SharedResourcesKeys.DeletedFailed]);
             return Deleted<string>((string)_sharedResources[SharedResourcesKeys.Deleted]);
         }
 

@@ -91,7 +91,9 @@ namespace SRMS.Service.Implementations
             var trans = _supplierRepository.BeginTransaction();
             try
             {
-                await _supplierRepository.DeleteByIdAsync(supplier!.Id);
+                var accountId = supplier.AccountId;
+                if (!await _supplierRepository.DeleteByIdAsync(supplier!.Id)) return "Failed";
+                if (!await _accountRepository.DeleteByIdAsync(accountId)) return "Failed";
                 await trans.CommitAsync();
                 return "Success";
             }
