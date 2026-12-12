@@ -27,6 +27,14 @@ namespace SRMS.Infrustructure.Seeder
                 });
             }
 
+            if (await roleManager.FindByNameAsync("Session") is null)
+            {
+                await roleManager.CreateAsync(new Role()
+                {
+                    Name = "Session"
+                });
+            }
+
             var usersCount = await _userManager.Users.CountAsync();
 
             if (usersCount <= 0)
@@ -67,4 +75,3 @@ namespace SRMS.Infrustructure.Seeder
             }
         }
     }
-

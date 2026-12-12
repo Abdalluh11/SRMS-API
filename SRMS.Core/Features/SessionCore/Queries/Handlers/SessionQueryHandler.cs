@@ -1,52 +1,53 @@
-﻿using AutoMapper;
-using MediatR;
+﻿using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using SRMS.Core.Bases;
-using SRMS.Core.Features.PosSaleCore.Queries.Models;
-using SRMS.Core.Features.PosSaleCore.Queries.Responses;
 using SRMS.Core.Features.SessionCore.Queries.Models;
 using SRMS.Core.Features.SessionCore.Queries.Responses;
 using SRMS.Core.Resources;
-using SRMS.Infrustructure.Abstracts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using SRMS.Infrustructure.Context;
 
 namespace SRMS.Core.Features.SessionCore.Queries.Handlers
 {
-    public class SessionQueryHandler : ResponseHandler,
-     IRequestHandler<GetAllSessionQuery, Response<GetAllSessionResponse>>
+    public sealed class SessionQueryHandler : ResponseHandler,
+        IRequestHandler<GetAllSessionQuery, Response<GetAllSessionResponse>>
     {
+        private readonly SRMSDbContext _dbContext;
 
-        #region Fields
-        private readonly IStringLocalizer<SharedResources> _stringLocalizer;
-        private readonly IUserViewRepository _userViewRepository;
-        private readonly IMapper _mapper;
-        #endregion
-
-        #region Constructors
-        public SessionQueryHandler(IStringLocalizer<SharedResources> stringLocalizer,
-                                    IMapper mapper,
-                                    IUserViewRepository userViewRepository) : base(stringLocalizer)
+        public SessionQueryHandler(
+            IStringLocalizer<SharedResources> stringLocalizer,
+            SRMSDbContext dbContext) : base(stringLocalizer)
         {
-            _stringLocalizer = stringLocalizer;
-            _userViewRepository = userViewRepository;
-            _mapper = mapper;
+            _dbContext = dbContext;
         }
-        #endregion
-
 
         public async Task<Response<GetAllSessionResponse>> Handle(GetAllSessionQuery request, CancellationToken cancellationToken)
         {
-            //var result = await _userViewRepository.GetAllKitchenDepartment();
-            List<GetAllSessionResponse> session = _mapper.Map<List<GetAllSessionResponse>>(request);
-            return Success<GetAllSessionResponse>(session);
+            var sessions = await (
+                from session in _dbContext.Sessions.AsNoTracking()
+                join user in _dbContext.UsersApplication.AsNoTracking()
+                    on session.Id equals user.Id
+                where user.SystemUser == "Session" && !user.IsDeleted
+                orderby session.Id
+                select new GetAllSessionResponse
+                {
+                    Id = session.Id,
+                    UserId = user.Id,
+                    UserName = user.UserName,
+                    Email = user.Email,
+                    userType = user.SystemUser,
+                    IsActive = user.IsActive,
+                    RoleName = _dbContext.RolesApp
+                        .Where(role => user.RoleId != null && role.Id == user.RoleId.Value)
+                        .Select(role => role.Name)
+                        .FirstOrDefault(),
+                    TableNumber = session.TableNumber,
+                    FeedbackSourceId = session.FeedbackSourceId,
+                    Status = session.Status,
+                    CreatedAt = session.CreatedAt
+                }).ToListAsync(cancellationToken);
+
+            return Success(sessions);
         }
     }
-
-
 }
-
-

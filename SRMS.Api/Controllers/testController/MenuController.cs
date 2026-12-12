@@ -86,6 +86,13 @@ namespace SRMS.Api.Controllers
                     },
                     new
                     {
+                        route = "sessions",
+                        name = _localizer[SharedResourcesKeys.Sessions].Value,
+                        type = "link",
+                        icon = "event_seat"
+                    },
+                    new
+                    {
                         route = "inventory",
                         name = "المخزون",
                         type = "link",
