@@ -87,6 +87,8 @@ namespace SRMS.Data.AppMetaData
             public const string Pagination = DeptEmpPrefix + "/Pagination";
             public const string GetDeptEmpById = DeptEmpPrefix + "/DeptEmp-By-Id/{id}";
             public const string AllDeptEmployee = DeptEmpPrefix + "/GetAllDepartmentEmployee";
+            public const string EmployeeAssignments = DeptEmpPrefix + "/EmployeeAssignments";
+            public const string AssignEmployee = DeptEmpPrefix + "/AssignEmployee";
         }
 
         public static class BanksRoute

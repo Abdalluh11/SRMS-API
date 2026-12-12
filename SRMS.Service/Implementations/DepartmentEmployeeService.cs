@@ -1,81 +1,128 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using SRMS.Data.DTOs;
 using SRMS.Data.Entities;
 using SRMS.Infrustructure.Abstracts;
-using SRMS.Infrustructure.Repositories;
 using SRMS.Service.Abstracts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using SRMS.Service.Enums;
 
 namespace SRMS.Service.Implementations
 {
-    public class DepartmentEmployeeService(IDepartmentEmployeeRepository departmentEmployeeRepository) : IDepartmentEmployeeService
+    public class DepartmentEmployeeService(
+        IDepartmentEmployeeRepository departmentEmployeeRepository,
+        IEmployeeRepository employeeRepository) : IDepartmentEmployeeService
     {
-
         private readonly IDepartmentEmployeeRepository _departmentEmployeeRepository = departmentEmployeeRepository;
+        private readonly IEmployeeRepository _employeeRepository = employeeRepository;
 
-        
         public async Task<string> AddAsync(DepartmentEmployee dept)
         {
             var result = await _departmentEmployeeRepository.AddAsync(dept);
-            if (result != null)
-                return "Success";
-            return "Failed";
+            return result is not null ? "Success" : "Failed";
         }
 
-       
         public async Task<string> DeleteAsync(DepartmentEmployee dept)
         {
-            var trans = _departmentEmployeeRepository.BeginTransaction();
+            await using var transaction = _departmentEmployeeRepository.BeginTransaction();
             try
             {
                 await _departmentEmployeeRepository.DeleteAsync(dept);
-                await trans.CommitAsync();
+                await transaction.CommitAsync();
                 return "Success";
             }
-            catch (Exception)
+            catch
             {
-                await trans.RollbackAsync();
-
-                return "Falied";
+                await transaction.RollbackAsync();
+                return "Failed";
             }
         }
 
-        public async Task<string> DeleteByIdAsync(int id)
+        public async Task<DepartmentEmployeeOperationResult> DeleteByIdAsync(int id)
         {
-            var result = await _departmentEmployeeRepository.DeleteByIdAsync(id);
+            if (id <= 0)
+                return DepartmentEmployeeOperationResult.NotFound;
 
-            if (result)
-                return "Success";
-            return "Failed";
+            await using var transaction = await _departmentEmployeeRepository.BeginSerializableTransactionAsync();
+            try
+            {
+                var department = await _departmentEmployeeRepository.GetByIdAsync(id);
+                if (department is null)
+                {
+                    await transaction.RollbackAsync();
+                    return DepartmentEmployeeOperationResult.NotFound;
+                }
+
+                var hasEmployees = await _employeeRepository.GetTableNoTracking()
+                    .AnyAsync(employee => employee.DepartmentId == id);
+                if (hasEmployees)
+                {
+                    await transaction.RollbackAsync();
+                    return DepartmentEmployeeOperationResult.HasAssignedEmployees;
+                }
+
+                var deleted = await _departmentEmployeeRepository.DeleteByIdAsync(id);
+                if (!deleted)
+                {
+                    await transaction.RollbackAsync();
+                    return DepartmentEmployeeOperationResult.NotFound;
+                }
+
+                await transaction.CommitAsync();
+                return DepartmentEmployeeOperationResult.Success;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return DepartmentEmployeeOperationResult.Failed;
+            }
         }
 
-        //public async Task<string> DeleteByNameAsync(string name)
-        //{
-        //    var entity = await this.Get_ByNameAsync(name);
-        //    if (entity == null) return "Falied";
+        public async Task<DepartmentEmployeeOperationResult> AssignEmployeeToDepartmentAsync(int employeeId, int departmentId)
+        {
+            await using var transaction = await _departmentEmployeeRepository.BeginSerializableTransactionAsync();
+            try
+            {
+                if (employeeId <= 0)
+                {
+                    await transaction.RollbackAsync();
+                    return DepartmentEmployeeOperationResult.EmployeeNotFound;
+                }
 
-        //    var trans = _departmentEmployeeRepository.BeginTransaction();
-        //    try
-        //    {
-        //        await _departmentEmployeeRepository.DeleteAsync(entity);
-        //        await trans.CommitAsync();
-        //        return "Success";
-        //    }
-        //    catch (Exception)
-        //    {
-        //        await trans.RollbackAsync();
+                if (departmentId <= 0 || !await _departmentEmployeeRepository.ExistsIdAsync(departmentId))
+                {
+                    await transaction.RollbackAsync();
+                    return DepartmentEmployeeOperationResult.DepartmentNotFound;
+                }
 
-        //        return "Falied";
-        //    }
-        //}
+                var employee = await _employeeRepository.GetEmployeeByUserId(employeeId);
+                if (employee is null)
+                {
+                    await transaction.RollbackAsync();
+                    return DepartmentEmployeeOperationResult.EmployeeNotFound;
+                }
+
+                if (employee.DepartmentId != departmentId)
+                {
+                    employee.DepartmentId = departmentId;
+                    await _employeeRepository.UpdateAsync(employee);
+                }
+
+                await transaction.CommitAsync();
+                return DepartmentEmployeeOperationResult.Success;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return DepartmentEmployeeOperationResult.Failed;
+            }
+        }
 
         public async Task<string> EditAsync(DepartmentEmployee dept)
         {
-            await _departmentEmployeeRepository.UpdateAsync(dept);
+            var existingDepartment = await _departmentEmployeeRepository.GetByIdAsync(dept.Id);
+            if (existingDepartment is null)
+                return "notFound";
+
+            existingDepartment.Name = dept.Name.Trim();
+            await _departmentEmployeeRepository.UpdateAsync(existingDepartment);
             return "Success";
         }
 
@@ -96,21 +143,15 @@ namespace SRMS.Service.Implementations
 
         public async Task<DepartmentEmployee?> Get_ByIdAsync(int id)
         {
-            var dept = _departmentEmployeeRepository.GetTableNoTracking().Where(x => x.Id.Equals(id)).FirstOrDefault();
-
-            return await Task.FromResult(dept);
+            return await _departmentEmployeeRepository.GetTableNoTracking()
+                .FirstOrDefaultAsync(department => department.Id == id);
         }
-
-        //public async Task<DepartmentEmployee?> Get_ByNameAsync(string name)
-        //{
-        //    var dept = _departmentEmployeeRepository.GetTableNoTracking().Where(x => x.Name.Equals(name)).FirstOrDefault();
-        //    return await Task.FromResult(dept);
-        //}
 
         public async Task<bool> IsNameExits(string name)
         {
-            if (await _departmentEmployeeRepository.GetTableNoTracking().Where(x => x.Name.Equals(name)).FirstOrDefaultAsync() == null) return false;
-            return true;
+            var normalizedName = name.Trim().ToLower();
+            return await _departmentEmployeeRepository.GetTableNoTracking()
+                .AnyAsync(department => department.Name.ToLower() == normalizedName);
         }
     }
 }

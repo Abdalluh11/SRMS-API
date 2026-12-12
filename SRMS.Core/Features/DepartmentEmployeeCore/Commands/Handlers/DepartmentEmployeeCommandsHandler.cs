@@ -7,7 +7,7 @@ using SRMS.Core.Features.DepartmentEmployeeCore.Commands.Models;
 using SRMS.Core.Resources;
 using SRMS.Data.Entities;
 using SRMS.Service.Abstracts;
-using SRMS.Service.Implementations;
+using SRMS.Service.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,7 +22,8 @@ namespace SRMS.Core.Features.DepartmentEmployeeCore.Commands.Handlers
         ) : ResponseHandler(stringLocalizer),
             IRequestHandler<AddDepartmentEmployeeCommand, Response<string>>,
             IRequestHandler<DeleteDepartmentEmployeeCommand, Response<string>>,
-            IRequestHandler<EditDepartmentEmployeeCommand, Response<string>>
+            IRequestHandler<EditDepartmentEmployeeCommand, Response<string>>,
+            IRequestHandler<AssignEmployeeToDepartmentCommand, Response<string>>
     {
 
         #region Field
@@ -36,7 +37,7 @@ namespace SRMS.Core.Features.DepartmentEmployeeCore.Commands.Handlers
         {
             var departmentEmployee = new DepartmentEmployee
             {
-                Name = request.Name
+                Name = request.Name.Trim()
             };
             var createResult = await _departmentEmployeeService.AddAsync(departmentEmployee);
             switch (createResult)
@@ -49,10 +50,13 @@ namespace SRMS.Core.Features.DepartmentEmployeeCore.Commands.Handlers
         public async Task<Response<string>> Handle(DeleteDepartmentEmployeeCommand request, CancellationToken cancellationToken)
         {
             var result = await _departmentEmployeeService.DeleteByIdAsync(request.Id);
-
-            if (result == "Success") return Deleted<string>(_stringLocalizer[SharedResourcesKeys.Deleted]);
-            else
-                return BadRequest<string>("Falid");
+            return result switch
+            {
+                DepartmentEmployeeOperationResult.Success => Deleted<string>(_stringLocalizer[SharedResourcesKeys.Deleted]),
+                DepartmentEmployeeOperationResult.HasAssignedEmployees => Conflict<string>("لا يمكن حذف القسم لوجود موظفين مرتبطين به. انقلهم إلى قسم آخر أولاً."),
+                DepartmentEmployeeOperationResult.NotFound => NotFound<string>(_stringLocalizer[SharedResourcesKeys.NotFound]),
+                _ => BadRequest<string>("تعذر حذف القسم.")
+            };
         }
 
         public async Task<Response<string>> Handle(EditDepartmentEmployeeCommand request, CancellationToken cancellationToken)
@@ -65,6 +69,18 @@ namespace SRMS.Core.Features.DepartmentEmployeeCore.Commands.Handlers
             else if (result == "Success") return Updated<string>(_stringLocalizer[SharedResourcesKeys.Updated]);
             else
                 return BadRequest<string>(result);
+        }
+
+        public async Task<Response<string>> Handle(AssignEmployeeToDepartmentCommand request, CancellationToken cancellationToken)
+        {
+            var result = await _departmentEmployeeService.AssignEmployeeToDepartmentAsync(request.EmployeeId, request.DepartmentId);
+            return result switch
+            {
+                DepartmentEmployeeOperationResult.Success => Updated<string>("تم إسناد الموظف إلى القسم بنجاح."),
+                DepartmentEmployeeOperationResult.EmployeeNotFound => NotFound<string>("الموظف المطلوب غير موجود."),
+                DepartmentEmployeeOperationResult.DepartmentNotFound => NotFound<string>("القسم المطلوب غير موجود."),
+                _ => BadRequest<string>("تعذر إسناد الموظف إلى القسم.")
+            };
         }
     }
 }

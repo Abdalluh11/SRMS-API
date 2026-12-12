@@ -85,6 +85,22 @@ namespace SRMS.Api.Controllers
             return NewResult(result);
         }
 
+        [HttpGet(Router.DepartmentEmployee.EmployeeAssignments)]
+        [HasPermission(Permissions.DEPT_EMP_VIEW)]
+        public async Task<IActionResult> GetEmployeeAssignments()
+        {
+            var result = await Mediator.Send(new GetDepartmentEmployeeAssignmentsQuery());
+            return NewResult(result);
+        }
+
+        [HttpPut(Router.DepartmentEmployee.AssignEmployee)]
+        [HasPermission(Permissions.DEPT_EMP_EDIT)]
+        public async Task<IActionResult> AssignEmployeeToDepartment([FromBody] AssignEmployeeToDepartmentCommand command)
+        {
+            var result = await Mediator.Send(command);
+            return NewResult(result);
+        }
+
 
     }
 }

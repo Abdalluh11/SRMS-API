@@ -3,6 +3,8 @@ using SRMS.Data.Entities;
 using SRMS.Infrustructure.Abstracts;
 using SRMS.Infrustructure.Context;
 using SRMS.Infrustructure.InfrustructureBases;
+using Microsoft.EntityFrameworkCore.Storage;
+using System.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,6 +34,11 @@ namespace SRMS.Infrustructure.Repositories
         public async Task<List<DepartmentEmployee>> GetEntityListAsync()
         {
             return await _departmentEmployee.ToListAsync();
+        }
+
+        public Task<IDbContextTransaction> BeginSerializableTransactionAsync()
+        {
+            return _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         }
         #endregion
     }
