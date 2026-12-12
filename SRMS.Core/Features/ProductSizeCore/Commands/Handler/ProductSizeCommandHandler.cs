@@ -32,6 +32,7 @@ namespace SRMS.Core.Features.ProductSizeCore.Commands.Handler
         {
             ProductSize productSize = new ProductSize()
             {
+               SizeName = request.SizeName,
                QuantityInUnit = request.QuantityInUnit,
                BasePrice = request.BasePrice ,
                CostOfGoods = request.CostOfGoods ,

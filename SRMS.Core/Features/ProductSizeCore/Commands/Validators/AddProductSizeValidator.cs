@@ -36,9 +36,16 @@ namespace SRMS.Core.Features.ProductSizeCore.Commands.Validators
             #region Actions
             public void ApplyValidationsRules()
             {
-                //RuleFor(x => x.Name)
-                //     .NotEmpty().WithMessage(_stringLocalizer[SharedResourcesKeys.NotEmpty])
-                //     .NotNull().WithMessage(_stringLocalizer[SharedResourcesKeys.Required]);
+                RuleFor(x => x.SizeName)
+                    .NotEmpty().WithMessage(_stringLocalizer[SharedResourcesKeys.NotEmpty]);
+                RuleFor(x => x.QuantityInUnit)
+                    .GreaterThan(0).WithMessage("Quantity in unit must be greater than zero.");
+                RuleFor(x => x.BasePrice)
+                    .GreaterThanOrEqualTo(0).WithMessage("Base price cannot be negative.");
+                RuleFor(x => x.CostOfGoods)
+                    .GreaterThanOrEqualTo(0).WithMessage("Cost of goods cannot be negative.");
+                RuleFor(x => x.ProductId)
+                    .GreaterThan(0).WithMessage("A product is required.");
             }
 
             public void ApplyCustomValidationsRules()
