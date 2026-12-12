@@ -13,6 +13,7 @@ namespace SRMS.Infrustructure.Abstracts
     {
         Task<List<UserRespone>> GetAllAsync();
         Task<List<UserRespone>> GetEmployeesAsync();
+        Task<List<UserRespone>> GetSuppliersAsync();
         //Task<UserPartyDetails?> GetByIdAsync(string userId);
 
         //Task<List<UserPartyDetails>> GetCustomersAsync();

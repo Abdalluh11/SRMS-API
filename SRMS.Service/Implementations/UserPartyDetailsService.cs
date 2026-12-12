@@ -48,11 +48,9 @@ namespace SRMS.Service.Implementations
         }
 
      
-        public async Task<List<UserPartyDetails>> GetSuppliersAsync()
+        public async Task<List<UserRespone>> GetSuppliersAsync()
         {
-            return await _systemRepositoryManager.userPartyDetailsRepository.GetTableNoTracking()
-            .Where(x => x.SupplierId != null)
-            .ToListAsync();
+            return await _systemRepositoryManager.userPartyDetailsRepository.GetSuppliersAsync();
         }
 
         //public async Task<List<UserPartyDetails>> SearchAsync(string search)
