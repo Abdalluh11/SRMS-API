@@ -90,7 +90,6 @@ namespace SRMS.Data.Entities.ViewModels
     //    }
 
     [Keyless]
-    [Table("v_UserPartyDetails")]
 
     public class UserPartyDetails
     {
@@ -159,10 +158,7 @@ namespace SRMS.Data.Entities.ViewModels
         public string? Phones { get; set; }
         public string? Addresses { get; set; }
 
-        //public static explicit operator UserPartyDetails(Microsoft.Data.SqlClient.SqlDataReader v)
-        //{
-        //    throw new NotImplementedException();
-        //}
+       
     }
 
 

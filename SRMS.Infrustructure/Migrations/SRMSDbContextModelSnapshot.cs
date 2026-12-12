@@ -3172,46 +3172,61 @@ namespace SRMS.Infrustructure.Migrations
                     b.ToTable("UnitOfMeasure");
                 });
 
-            modelBuilder.Entity("SRMS.Data.Entities.ViewModels.vw_UserFullDetails", b =>
+            modelBuilder.Entity("SRMS.Data.Entities.ViewModels.UserPartyDetails", b =>
                 {
-                    b.Property<string>("ApartmentNumber")
+                    b.Property<string>("AccountId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("City")
+                    b.Property<string>("Addresses")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AdminId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CashierId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerFeedbackSourceId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeliveryPersonId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DeliveryStatus")
+                        .HasColumnType("int");
 
                     b.Property<bool?>("DeliveryTakeaway_Flag")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DescKitchen")
+                    b.Property<string>("DepartmentId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Description")
+                    b.Property<string>("DepartmentName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FirstName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("HireDate")
+                    b.Property<string>("FullName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("HireDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("InvenKitchen")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("InvenKitchenDept")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("InventoryId")
-                        .HasColumnType("int");
+                    b.Property<string>("InventoryManagerId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("IsActive")
                         .HasColumnType("bit");
@@ -3219,8 +3234,29 @@ namespace SRMS.Infrustructure.Migrations
                     b.Property<string>("JobName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("KitchenId")
-                        .HasColumnType("int");
+                    b.Property<string>("KitchenDepartmentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KitchenDepartmentName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KitchenDepartmentSubInventoryId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KitchenDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KitchenId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KitchenManagerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KitchenSubInventoryId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KitchenUserId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LastName")
                         .HasColumnType("nvarchar(max)");
@@ -3231,35 +3267,47 @@ namespace SRMS.Infrustructure.Migrations
                     b.Property<bool?>("LocalFlag")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("MainInvMangedId")
-                        .HasColumnType("int");
-
                     b.Property<string>("MiddleName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("NameKitchenDept")
+                    b.Property<string>("OtherEmployeeId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PartyType")
+                    b.Property<string>("PartyId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("PaymentMethodId")
+                    b.Property<int?>("PartyType")
                         .HasColumnType("int");
 
-                    b.Property<string>("Phone")
+                    b.Property<string>("PhoneNumber")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RoleName")
+                    b.Property<string>("Phones")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductionManagerId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("Salary")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("Status")
+                    b.Property<string>("SessionFeedbackSourceId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Street")
+                    b.Property<string>("SessionId")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SessionStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SupplierAccountId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SupplierId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("SystemUser")
+                        .HasColumnType("bit");
 
                     b.Property<string>("TableNumber")
                         .HasColumnType("nvarchar(max)");
@@ -3267,8 +3315,8 @@ namespace SRMS.Infrustructure.Migrations
                     b.Property<bool?>("TakeAwayFlag")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserName")
                         .HasColumnType("nvarchar(max)");
@@ -3279,32 +3327,9 @@ namespace SRMS.Infrustructure.Migrations
                     b.Property<bool?>("Waiter_Flag")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("cusFeedbackSourceId")
-                        .HasColumnType("int");
+                    b.ToTable((string)null);
 
-                    b.Property<int?>("empAccountId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("managedKitchen")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("posAccountId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("sessionFeedbackSourceId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("statusDelivery")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("supAccountId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("userType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.ToTable("vw_UserFullDetails");
+                    b.ToView("v_UserPartyDetails", "dbo");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
