@@ -176,7 +176,12 @@ namespace SRMS.Infrustructure.Repositories
             await conn.OpenAsync();
 
             using var cmd = new SqlCommand(
-                "SELECT * FROM v_UserPartyDetails WHERE EmployeeId IS NOT NULL",
+                "SELECT employeeView.* FROM dbo.v_UserPartyDetails AS employeeView " +
+                "WHERE employeeView.EmployeeId IS NOT NULL " +
+                "AND NOT EXISTS (" +
+                "SELECT 1 FROM dbo.Employee AS employee " +
+                "WHERE employee.Id = TRY_CONVERT(int, employeeView.EmployeeId) " +
+                "AND employee.IsDeleted = 1)",
                 conn);
 
             using var reader = await cmd.ExecuteReaderAsync();

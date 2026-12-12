@@ -81,43 +81,41 @@ namespace SRMS.Service.Implementations
         #region Handle Functions
         public async Task<string> AddAsync(UserDTOs user)
         {
-            var trans = await _applicationDBContext.Database.BeginTransactionAsync();  
+            var role = await _roleManager.FindByIdAsync(user.roleId.ToString());
+            if (role == null) return "RoleIsNotExist";
+
+            await using var trans = await _applicationDBContext.Database.BeginTransactionAsync();
             try
             {
-                User usercreate = new User();
-                usercreate.Email = user.Email;
-                usercreate.UserName = user.UserName;
-                usercreate.SystemUser = user.UserType;
-                usercreate.RoleId = user.roleId;
-                usercreate.IsActive = user.IsActive;
-                // if Email is Exist
-                var existUser = await _userManager.FindByEmailAsync(usercreate.Email!);
+                var usercreate = new User
+                {
+                    Email = user.Email.Trim(),
+                    UserName = user.UserName.Trim(),
+                    PhoneNumber = string.IsNullOrWhiteSpace(user.Phone) ? null : user.Phone.Trim(),
+                    SystemUser = user.UserType,
+                    RoleId = user.roleId,
+                    IsActive = user.IsActive
+                };
 
-                // email is Exist
-                if (existUser != null) return "EmailIsExist";
+                if (await _userManager.FindByEmailAsync(usercreate.Email) is not null)
+                    return "EmailIsExist";
 
-                // if username is Exist
-                var userByUserName = await _userManager.FindByNameAsync(usercreate.UserName!);
-                // username is Exist
-                if (userByUserName != null) return "UserNameIsExist";
+                if (await _userManager.FindByNameAsync(usercreate.UserName) is not null)
+                    return "UserNameIsExist";
 
-                // Create
                 var createResult = await _userManager.CreateAsync(usercreate, user.Password);
-
                 if (!createResult.Succeeded)
-                    return string.Join(",", createResult.Errors.Select(x => x.Description).ToList());
+                    return string.Join(",", createResult.Errors.Select(error => error.Description));
 
-                var role = await _roleManager.FindByIdAsync(user.roleId.ToString());
-                if (role == null) return "RoleIsNotExist";
+                var roleResult = await _userManager.AddToRoleAsync(usercreate, role.Name!);
+                if (!roleResult.Succeeded)
+                    return string.Join(",", roleResult.Errors.Select(error => error.Description));
 
-                await _userManager.AddToRoleAsync(usercreate, role!.Name!);
+                var entity = CreateChildren(user.UserType);
+                var childResult = await entity.AddAsync(user, usercreate.Id);
+                if (childResult != "Success")
+                    return "Failed";
 
-                IUserConnector entity = CreateChildren(user.UserType);
-
-                var childResult = await entity.AddAsync(user, usercreate.Id);  
-                if (childResult != "Success") return "Failed";
-
-              
                 await trans.CommitAsync();
                 return "Success";
             }
@@ -360,4 +358,3 @@ namespace SRMS.Service.Implementations
 //        #endregion
 //    }
 //}
-
