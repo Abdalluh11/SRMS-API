@@ -129,93 +129,58 @@ namespace SRMS.Service.Implementations
         }
         public async Task<string> EditAsync(UserDTOs user)
         {
-            var trans = await _applicationDBContext.Database.BeginTransactionAsync();
+            await using var trans = await _applicationDBContext.Database.BeginTransactionAsync();
             try
             {
-                // if user id is Exist
                 var existUser = await _userManager.FindByIdAsync(user.id.ToString()!);
                 if (existUser == null) return "UserIsNotExist";
-
-                // if Email is Exist
                 var existUserEmail = await _userManager.FindByEmailAsync(user.Email!);
-                if ((existUserEmail != null) &&( existUserEmail.Id != user.id) ) return "EmailIsExist";
-
-                // if username is Exist
+                if (existUserEmail != null && existUserEmail.Id != user.id) return "EmailIsExist";
                 var userByUserName = await _userManager.FindByNameAsync(user.UserName!);
-                if ((userByUserName != null) && (userByUserName.Id != user.id)) return "UserNameIsExist";
+                if (userByUserName != null && userByUserName.Id != user.id) return "UserNameIsExist";
 
-                // if role Changed
-                if (existUser.RoleId !=  user.roleId)
-                {
-                    var oldRole = await _roleManager.FindByIdAsync(existUser.Id.ToString());
-                    var newRole = await _roleManager.FindByIdAsync(user.roleId.ToString());
-                    if ((oldRole == null) && (newRole == null)) return "Failed";
-
-                        // 1. remove old role 
-                    var resultRemove = await _userManager.RemoveFromRoleAsync(existUser, oldRole!.Name!);
-                    if (!resultRemove.Succeeded) return "Failed";
-
-                    // 2. create new role
-                    var result = await _userManager.AddToRoleAsync(existUser, newRole!.Name!);
-                    if (!resultRemove.Succeeded) return "Failed";
-                }
-
-
-                // copy the user DTOs
-                IUserConnector entity = CreateChildren(existUser.SystemUser);
-                UserDTOs oldUser = await entity.GetByIdAsync(existUser.Id);
-                oldUser.Email = existUser!.Email!;
-                oldUser.UserName = existUser!.UserName!;
-                oldUser.roleId = (int)existUser!.RoleId!;
+                var entity = CreateChildren(existUser.SystemUser);
+                var oldUser = await entity.GetByIdAsync(existUser.Id);
+                oldUser.UserName = existUser.UserName!;
+                oldUser.Email = existUser.Email!;
                 oldUser.UserType = existUser.SystemUser;
+                oldUser.PartyTypePos = user.PartyTypePos ?? "Supplier";
+                if (await entity.EditAsync(oldUser, user) != "Success") return "Failed";
 
-                // if systemUser changed
-                if (existUser.SystemUser != user.UserType)
-                {
-                    // 2. change new type
-                    IUserConnector newEntity = CreateChildren(user.PartyTypePos!);
-                    var resultCreate = await newEntity.EditAsync(oldUser,user);
-                    if (resultCreate != "Success") return "Failed";
-
-                    //// 1. remove old type 
-                    IUserConnector oldEntity = CreateChildren(existUser.SystemUser);
-                    var resultRemove = await oldEntity.DeleteAsync(existUser.Id);
-                    if (resultRemove != "Success") return "Failed";
-                }
-
-
-
-
-
-
-
-                return "Failed";
-                // 2. create new type
-
+                existUser.UserName = user.UserName;
+                existUser.Email = user.Email;
+                existUser.PhoneNumber = user.Phone;
+                var updateResult = await _userManager.UpdateAsync(existUser);
+                if (!updateResult.Succeeded) return "Failed";
+                await trans.CommitAsync();
+                return "Success";
             }
-
-            //    existUser.SystemUser = user.UserType ?? existUser.SystemUser;
-            //    existUser.Email = user.Email ?? existUser.Email;
-            //    existUser.UserName = user.UserName ?? existUser.UserName;
-
-            //    existUser.RoleId = user.roleId;
-            //    existUser.IsActive = user.IsActive;
-            //    await _userManager.AddToRoleAsync(existUser, role!.Name!);
-
-            //    //await _systemRepositoryManager..UpdateAsync(dept);
-            //    return "Success";
-
-            //}
             catch (Exception)
             {
                 await trans.RollbackAsync();
                 return "Failed";
             }
-
         }
-        public Task<string> DeleteAsync(int userId)
+
+        public async Task<string> DeleteAsync(int userId)
         {
-            throw new NotImplementedException();
+            await using var trans = await _applicationDBContext.Database.BeginTransactionAsync();
+            try
+            {
+                var user = await _userManager.FindByIdAsync(userId.ToString());
+                if (user == null) return "UserIsNotExist";
+                var entity = CreateChildren(user.SystemUser);
+                if (await entity.DeleteAsync(userId) != "Success") return "Failed";
+                var result = await _userManager.DeleteAsync(user);
+                if (!result.Succeeded) return "Failed";
+                await trans.CommitAsync();
+                return "Success";
+            }
+            catch (Exception)
+            {
+                await trans.RollbackAsync();
+                return "Failed";
+            }
         }
         public Task<List<UserDTOs>> GetListAsync(string type)
         {
