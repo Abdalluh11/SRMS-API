@@ -158,6 +158,7 @@ builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler
 
 var app = builder.Build();
 app.UseStaticFiles();
+app.UseRouting();
 app.UseCors("Angular");
 //app.UseCors(x =>
 //  x.AllowAnyOrigin()
@@ -187,7 +188,6 @@ if (app.Environment.IsDevelopment())
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "My Api v1");
     });
-    app.MapControllers();
 }
 
 
@@ -197,6 +197,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();
 
+app.MapControllers();
 app.MapHub<SRMS.Api.AppHub.KitchenHub>("/hubs/kitchen");
-app.UseCors();
 app.Run();

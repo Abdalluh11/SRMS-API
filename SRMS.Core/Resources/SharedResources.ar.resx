@@ -219,6 +219,9 @@
   <data name="Products" xml:space="preserve">
     <value>المنتجات</value>
   </data>
+  <data name="Sessions" xml:space="preserve">
+    <value>إدارة الجلسات</value>
+  </data>
   <data name="RefreshTokenIsExpired" xml:space="preserve">
     <value>رمز التنشيط الذي تستخمه انتهت صلاحية</value>
   </data>

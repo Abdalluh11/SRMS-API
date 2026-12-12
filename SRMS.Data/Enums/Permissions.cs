@@ -36,7 +36,13 @@
         // Settings
         SETTINGS_VIEW = 78,
         SETTINGS_EDIT = 79,
-        SETTINGS_SYSTEM = 80
+        SETTINGS_SYSTEM = 80,
+
+        // Session Management
+        SESSION_VIEW = 81,
+        SESSION_CREATE = 82,
+        SESSION_EDIT = 83,
+        SESSION_DELETE = 84
 
     }
 }
