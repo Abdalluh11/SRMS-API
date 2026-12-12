@@ -13,6 +13,7 @@ namespace SRMS.Core.Features.ProductSizeCore.Commands.Models
 {
     public class AddProductSizeCommand : IRequest<Response<string>>
     {
+        public string SizeName { get; set; } = string.Empty;
         public int QuantityInUnit { get; set; }
         public decimal BasePrice { get; set; }
         public decimal CostOfGoods { get; set; }

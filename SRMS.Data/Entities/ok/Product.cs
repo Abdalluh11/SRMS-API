@@ -12,7 +12,7 @@ public partial class Product : BaseEntity
     public override int Id { get; set; }
 
    
-    [Column(TypeName = "text")]
+    [Column(TypeName = "nvarchar(max)")]
     public string? Description { get; set; }
 
     [StringLength(255)]

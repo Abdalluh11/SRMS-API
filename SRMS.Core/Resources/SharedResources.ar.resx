@@ -216,6 +216,9 @@
   <data name="PasswordNotEqualConfirmPass" xml:space="preserve">
     <value>الباسورد والباسورد المؤكد يجب ان يكونوا متساويين</value>
   </data>
+  <data name="Products" xml:space="preserve">
+    <value>المنتجات</value>
+  </data>
   <data name="RefreshTokenIsExpired" xml:space="preserve">
     <value>رمز التنشيط الذي تستخمه انتهت صلاحية</value>
   </data>
