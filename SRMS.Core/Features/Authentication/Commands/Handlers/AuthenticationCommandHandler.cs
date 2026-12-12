@@ -50,6 +50,8 @@ namespace SRMS.Core.Features.Authentication.Commands.Handlers
             //var user = await _userManager.FindByEmailAsync(request.Email);
             //Return The UserName Not Found
             if (user == null) return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserNameIsNotExist]);
+            if (user.IsActive == false)
+                return BadRequest<JwtAuthResult>("الحساب موقوف. يرجى التواصل مع مسؤول النظام.");
             //try To Sign in 
             var signInResult = await _signInManager.CheckPasswordSignInAsync(user, request.password, false);
             //if Failed Return Passord is wrong
@@ -81,6 +83,10 @@ namespace SRMS.Core.Features.Authentication.Commands.Handlers
             if (user == null)
             {
                 return NotFound<JwtAuthResult>();
+            }
+            if (user.IsActive == false)
+            {
+                return Unauthorized<JwtAuthResult>("الحساب موقوف. يرجى التواصل مع مسؤول النظام.");
             }
             var result = await _authenticationService.GetRefreshToken(user, jwtToken, expiryDate, request.RefreshToken);
             List<JwtAuthResult> list = new List<JwtAuthResult>();

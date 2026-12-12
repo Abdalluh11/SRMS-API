@@ -30,6 +30,13 @@ namespace SRMS.Api.Controllers
                     },
                     new
                     {
+                        route = "customers",
+                        name = "العملاء",
+                        type = "link",
+                        icon = "people"
+                    },
+                    new
+                    {
                         route = "testuser",
                         name = "مستخدمو النظام",
                         type = "link",
