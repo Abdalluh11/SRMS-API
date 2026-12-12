@@ -216,6 +216,9 @@
   <data name="PasswordNotEqualConfirmPass" xml:space="preserve">
     <value>Password And Confirm Password Not Equals.</value>
   </data>
+  <data name="Products" xml:space="preserve">
+    <value>Products</value>
+  </data>
   <data name="RefreshTokenIsExpired" xml:space="preserve">
     <value>Refresh Token Is Expired</value>
   </data>

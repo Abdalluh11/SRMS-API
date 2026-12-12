@@ -1,10 +1,19 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using SRMS.Core.Resources;
 
 namespace SRMS.Api.Controllers
 {
     [ApiController]
     public class MenuController : ControllerBase
     {
+        private readonly IStringLocalizer<SharedResources> _localizer;
+
+        public MenuController(IStringLocalizer<SharedResources> localizer)
+        {
+            _localizer = localizer;
+        }
+
         [HttpGet("/me/menu")]
         public IActionResult GetMenu()
         {
@@ -71,7 +80,7 @@ namespace SRMS.Api.Controllers
                     new
                     {
                         route = "products",
-                        name = "المنتجات",
+                        name = _localizer[SharedResourcesKeys.Products].Value,
                         type = "link",
                         icon = "inventory_2"
                     },
