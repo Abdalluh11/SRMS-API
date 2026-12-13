@@ -44,78 +44,82 @@ public sealed class EmployeeMealController(SRMSDbContext context) : AppControlle
             from size in context.ProductSizes.AsNoTracking()
             join product in context.Products.AsNoTracking() on size.ProductId equals product.Id
             orderby product.Name, size.SizeName
-            select new { id = size.Id, name = (product.Name ?? "") + " - " + size.SizeName }
+            select new { id = size.Id, name = (product.Name ?? "") + " - " + size.SizeName, costOfGoods = size.CostOfGoods }
         ).ToListAsync(cancellationToken);
         return Ok(new { succeeded = true, data = new { employees, productSizes } });
     }
 
+    // Each item in the request creates its own EmployeeMeal row.
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] EmployeeMealRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create([FromBody] EmployeeMealBatchRequest request, CancellationToken cancellationToken)
     {
-        if (!IsValid(request, out var error)) return BadRequest(new { succeeded = false, message = error });
-        if (!await ReferencesExist(request.EmployeeId, request.ProductSizeId, cancellationToken))
-            return BadRequest(new { succeeded = false, message = "الموظف أو الصنف المحدد غير موجود." });
+        if (request.EmployeeId <= 0 || request.DateMeal is null || request.Items is not { Length: > 0 } ||
+            request.Items.Any(item => item.ProductSizeId <= 0 || item.Quantity <= 0))
+            return BadRequest(new { succeeded = false, message = "اختر الموظف والتاريخ وصنفًا واحدًا على الأقل، وأدخل كمية موجبة لكل صنف." });
 
-        var entity = new EmployeeMeal
+        if (!await context.Employees.AnyAsync(x => x.Id == request.EmployeeId, cancellationToken))
+            return BadRequest(new { succeeded = false, message = "الموظف المحدد غير موجود." });
+
+        var sizeIds = request.Items.Select(item => item.ProductSizeId).Distinct().ToArray();
+        var sizes = await context.ProductSizes.AsNoTracking()
+            .Where(size => sizeIds.Contains(size.Id))
+            .ToDictionaryAsync(size => size.Id, cancellationToken);
+        if (sizes.Count != sizeIds.Length)
+            return BadRequest(new { succeeded = false, message = "أحد أحجام الأصناف المحددة غير موجود." });
+
+        var rows = request.Items.Select(item => new EmployeeMeal
         {
             EmployeeId = request.EmployeeId,
-            ProductSizeId = request.ProductSizeId,
-            Quantity = request.Quantity,
-            CostValue = request.CostValue,
+            ProductSizeId = item.ProductSizeId,
+            Quantity = item.Quantity,
+            CostValue = sizes[item.ProductSizeId].CostOfGoods * item.Quantity,
             DateMeal = request.DateMeal
-        };
-        context.EmployeeMeals.Add(entity);
+        }).ToList();
+
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        context.EmployeeMeals.AddRange(rows);
         await context.SaveChangesAsync(cancellationToken);
-        return Ok(new { succeeded = true, data = entity.Id });
+        await transaction.CommitAsync(cancellationToken);
+        return Ok(new { succeeded = true, data = rows.Select(row => row.Id), totalCost = rows.Sum(row => row.CostValue ?? 0) });
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, [FromBody] EmployeeMealRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Update(int id, [FromBody] EmployeeMealItemUpdateRequest request, CancellationToken cancellationToken)
     {
-        if (!IsValid(request, out var error)) return BadRequest(new { succeeded = false, message = error });
+        if (request.EmployeeId <= 0 || request.ProductSizeId <= 0 || request.Quantity <= 0 || request.DateMeal is null)
+            return BadRequest(new { succeeded = false, message = "اختر الموظف والصنف والتاريخ وأدخل كمية موجبة." });
+
         var entity = await context.EmployeeMeals.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        if (entity is null) return NotFound(new { succeeded = false, message = "سجل الوجبة غير موجود." });
-        if (!await ReferencesExist(request.EmployeeId, request.ProductSizeId, cancellationToken))
-            return BadRequest(new { succeeded = false, message = "الموظف أو الصنف المحدد غير موجود." });
+        if (entity is null) return NotFound(new { succeeded = false, message = "سجل الصنف غير موجود." });
+        var size = await context.ProductSizes.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == request.ProductSizeId, cancellationToken);
+        if (size is null || !await context.Employees.AnyAsync(x => x.Id == request.EmployeeId, cancellationToken))
+            return BadRequest(new { succeeded = false, message = "الموظف أو حجم الصنف المحدد غير موجود." });
 
         entity.EmployeeId = request.EmployeeId;
         entity.ProductSizeId = request.ProductSizeId;
         entity.Quantity = request.Quantity;
-        entity.CostValue = request.CostValue;
+        entity.CostValue = size.CostOfGoods * request.Quantity;
         entity.DateMeal = request.DateMeal;
         entity.UpdatedAt = DateTime.UtcNow;
         await context.SaveChangesAsync(cancellationToken);
-        return Ok(new { succeeded = true, data = entity.Id });
+        return Ok(new { succeeded = true, data = entity.Id, costValue = entity.CostValue });
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var entity = await context.EmployeeMeals.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        if (entity is null) return NotFound(new { succeeded = false, message = "سجل الوجبة غير موجود." });
+        if (entity is null) return NotFound(new { succeeded = false, message = "سجل الصنف غير موجود." });
         entity.IsDeleted = true;
         entity.DeletedAt = DateTime.UtcNow;
         entity.DeletedBy = User.Identity?.Name ?? "System";
         await context.SaveChangesAsync(cancellationToken);
         return Ok(new { succeeded = true, data = id });
     }
-
-    private async Task<bool> ReferencesExist(int employeeId, int productSizeId, CancellationToken cancellationToken) =>
-        await context.Employees.AnyAsync(x => x.Id == employeeId, cancellationToken) &&
-        await context.ProductSizes.AnyAsync(x => x.Id == productSizeId, cancellationToken);
-
-    private static bool IsValid(EmployeeMealRequest request, out string error)
-    {
-        if (request.EmployeeId <= 0 || request.ProductSizeId <= 0 || request.Quantity is null or <= 0 ||
-            request.CostValue is < 0 || request.DateMeal is null)
-        {
-            error = "يرجى اختيار الموظف والصنف والتاريخ وإدخال كمية موجبة وتكلفة غير سالبة.";
-            return false;
-        }
-        error = string.Empty;
-        return true;
-    }
 }
 
-public sealed record EmployeeMealRequest(int EmployeeId, int ProductSizeId, int? Quantity, decimal? CostValue, DateTime? DateMeal);
+public sealed record EmployeeMealBatchRequest(int EmployeeId, DateTime? DateMeal, EmployeeMealItemRequest[]? Items);
+public sealed record EmployeeMealItemRequest(int ProductSizeId, int Quantity);
+public sealed record EmployeeMealItemUpdateRequest(int EmployeeId, int ProductSizeId, int Quantity, DateTime? DateMeal);
 public sealed record EmployeeMealResponse(int Id, int EmployeeId, string EmployeeName, int ProductSizeId, string ProductName, int? Quantity, decimal? CostValue, DateTime? DateMeal);
