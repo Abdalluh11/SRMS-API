@@ -1,0 +1,190 @@
+using Microsoft.EntityFrameworkCore;
+using SRMS.Data.Entities;
+using SRMS.Infrustructure.Abstracts;
+using SRMS.Infrustructure.InfrustructureBases;
+using SRMS.Service.Abstracts;
+
+namespace SRMS.Service.Implementations;
+
+public sealed class PosManagementService : IPosManagementService
+{
+    private readonly IPosSaleRepository _posRepository;
+    private readonly IPosCashierRepository _assignmentRepository;
+    private readonly IOrderPayViaRepository _paymentRepository;
+    private readonly IPaymentMethodRepository _paymentMethodRepository;
+    private readonly IAccountRepository _accountRepository;
+    private readonly ICashierRepository _cashierRepository;
+    private readonly IGenericRepositoryAsync<OrderMenu> _orderRepository;
+
+    public PosManagementService(
+        IPosSaleRepository posRepository,
+        IPosCashierRepository assignmentRepository,
+        IOrderPayViaRepository paymentRepository,
+        IPaymentMethodRepository paymentMethodRepository,
+        IAccountRepository accountRepository,
+        ICashierRepository cashierRepository,
+        IGenericRepositoryAsync<OrderMenu> orderRepository)
+    {
+        _posRepository = posRepository;
+        _assignmentRepository = assignmentRepository;
+        _paymentRepository = paymentRepository;
+        _paymentMethodRepository = paymentMethodRepository;
+        _accountRepository = accountRepository;
+        _cashierRepository = cashierRepository;
+        _orderRepository = orderRepository;
+    }
+
+    public async Task<PosManagementData> GetDataAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return new PosManagementData(
+            await _posRepository.GetListAsync(),
+            await _assignmentRepository.GetListAsync(),
+            await _paymentRepository.GetListAsync(),
+            await _paymentMethodRepository.GetListAsync(),
+            await _accountRepository.GetListAsync(),
+            await _cashierRepository.GetListAsync(),
+            await _orderRepository.GetListAsync());
+    }
+
+    public async Task<PosSale> CreatePosAsync(PosSaleInput input, CancellationToken cancellationToken)
+    {
+        ValidatePos(input);
+        await EnsureReferences(input, cancellationToken);
+        return await _posRepository.AddAsync(new PosSale
+        {
+            PaymentMethodId = input.PaymentMethodId, AccountId = input.AccountId,
+            Description = input.Description.Trim(), Type = input.Type.Trim()
+        });
+    }
+
+    public async Task<PosSale?> UpdatePosAsync(int id, PosSaleInput input, CancellationToken cancellationToken)
+    {
+        ValidatePos(input);
+        await EnsureReferences(input, cancellationToken);
+        var entity = await _posRepository.GetByIdAsync(id);
+        if (entity is null) return null;
+        entity.PaymentMethodId = input.PaymentMethodId;
+        entity.AccountId = input.AccountId;
+        entity.Description = input.Description.Trim();
+        entity.Type = input.Type.Trim();
+        await _posRepository.UpdateAsync(entity);
+        return entity;
+    }
+
+    public async Task<bool> DeletePosAsync(int id, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await _posRepository.GetByIdAsync(id);
+        if (entity is null) return false;
+        if (await _assignmentRepository.GetTableNoTracking().AnyAsync(x => x.PosId == id, cancellationToken) ||
+            await _paymentRepository.GetTableNoTracking().AnyAsync(x => x.PosId == id, cancellationToken))
+            throw new InvalidOperationException("لا يمكن حذف نقطة البيع لوجود إسنادات كاشير أو مدفوعات مرتبطة بها.");
+        await _posRepository.DeleteAsync(entity);
+        return true;
+    }
+
+    public async Task<PosCashier> CreateAssignmentAsync(PosCashierInput input, CancellationToken cancellationToken)
+    {
+        await ValidateAssignment(input, cancellationToken);
+        return await _assignmentRepository.AddAsync(new PosCashier
+        {
+            CashierId = input.CashierId, PosId = input.PosId,
+            StartDate = input.StartDate, EndDate = input.EndDate
+        });
+    }
+
+    public async Task<PosCashier?> UpdateAssignmentAsync(int id, PosCashierInput input, CancellationToken cancellationToken)
+    {
+        await ValidateAssignment(input, cancellationToken);
+        var entity = await _assignmentRepository.GetByIdAsync(id);
+        if (entity is null) return null;
+        entity.CashierId = input.CashierId;
+        entity.PosId = input.PosId;
+        entity.StartDate = input.StartDate;
+        entity.EndDate = input.EndDate;
+        await _assignmentRepository.UpdateAsync(entity);
+        return entity;
+    }
+
+    public async Task<bool> DeleteAssignmentAsync(int id, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await _assignmentRepository.GetByIdAsync(id);
+        if (entity is null) return false;
+        await _assignmentRepository.DeleteAsync(entity);
+        return true;
+    }
+
+    public async Task<OrderPayVia> CreatePaymentAsync(OrderPaymentInput input, CancellationToken cancellationToken)
+    {
+        await ValidatePayment(input, cancellationToken);
+        return await _paymentRepository.AddAsync(new OrderPayVia
+        {
+            OrderId = input.OrderId, PosId = input.PosId, PaymentDate = input.PaymentDate ?? DateTime.UtcNow,
+            Description = input.Description.Trim(), Amount = input.Amount
+        });
+    }
+
+    public async Task<OrderPayVia?> UpdatePaymentAsync(int id, OrderPaymentInput input, CancellationToken cancellationToken)
+    {
+        await ValidatePayment(input, cancellationToken);
+        var entity = await _paymentRepository.GetByIdAsync(id);
+        if (entity is null) return null;
+        entity.OrderId = input.OrderId;
+        entity.PosId = input.PosId;
+        entity.PaymentDate = input.PaymentDate ?? DateTime.UtcNow;
+        entity.Description = input.Description.Trim();
+        entity.Amount = input.Amount;
+        await _paymentRepository.UpdateAsync(entity);
+        return entity;
+    }
+
+    public async Task<bool> DeletePaymentAsync(int id, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await _paymentRepository.GetByIdAsync(id);
+        if (entity is null) return false;
+        await _paymentRepository.DeleteAsync(entity);
+        return true;
+    }
+
+    private async Task EnsureReferences(PosSaleInput input, CancellationToken ct)
+    {
+        if (await _paymentMethodRepository.GetByIdAsync(input.PaymentMethodId) is null ||
+            await _accountRepository.GetByIdAsync(input.AccountId) is null)
+            throw new InvalidOperationException("طريقة الدفع أو الحساب المحدد غير موجود.");
+        ct.ThrowIfCancellationRequested();
+    }
+
+    private async Task ValidateAssignment(PosCashierInput input, CancellationToken ct)
+    {
+        if (input.CashierId <= 0 || input.PosId <= 0 ||
+            (input.StartDate.HasValue && input.EndDate.HasValue && input.EndDate < input.StartDate))
+            throw new ArgumentException("تحقق من الكاشير ونقطة البيع ونطاق التاريخ.");
+        if (await _cashierRepository.GetByIdAsync(input.CashierId) is null ||
+            await _posRepository.GetByIdAsync(input.PosId) is null)
+            throw new InvalidOperationException("الكاشير أو نقطة البيع المحددة غير موجودة.");
+        ct.ThrowIfCancellationRequested();
+    }
+
+    private async Task ValidatePayment(OrderPaymentInput input, CancellationToken ct)
+    {
+        if (input.OrderId <= 0 || input.PosId <= 0 || input.Amount <= 0 ||
+            decimal.Truncate(input.Amount) != input.Amount || string.IsNullOrWhiteSpace(input.Description) ||
+            input.Description.Trim().Length > 255)
+            throw new ArgumentException("أدخل طلبًا ونقطة بيع ومبلغًا صحيحًا ووصفًا لا يتجاوز 255 حرفًا.");
+        if (await _orderRepository.GetByIdAsync(input.OrderId) is null ||
+            await _posRepository.GetByIdAsync(input.PosId) is null)
+            throw new InvalidOperationException("الطلب أو نقطة البيع المحددة غير موجودة.");
+        ct.ThrowIfCancellationRequested();
+    }
+
+    private static void ValidatePos(PosSaleInput input)
+    {
+        if (input.PaymentMethodId <= 0 || input.AccountId <= 0 ||
+            string.IsNullOrWhiteSpace(input.Description) || input.Description.Trim().Length > 255 ||
+            string.IsNullOrWhiteSpace(input.Type) || input.Type.Trim().Length > 255)
+            throw new ArgumentException("طريقة الدفع والحساب والوصف والنوع حقول مطلوبة، وبحد أقصى 255 حرفًا للوصف والنوع.");
+    }
+}

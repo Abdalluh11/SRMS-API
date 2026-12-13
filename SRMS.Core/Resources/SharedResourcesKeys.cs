@@ -61,6 +61,7 @@ namespace SRMS.Core.Resources
         public const string Products = "Products";
         public const string Sessions = "Sessions";
         public const string EmployeeMeals = "EmployeeMeals";
+        public const string PosManagement = "PosManagement";
 
 
     }

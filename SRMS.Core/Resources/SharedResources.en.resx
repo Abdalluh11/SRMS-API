@@ -285,4 +285,5 @@
   </data>
 
   <data name="EmployeeMeals" xml:space="preserve"><value>Employee Meals</value></data>
+  <data name="PosManagement" xml:space="preserve"><value>POS Management</value></data>
 </root>

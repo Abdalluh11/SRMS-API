@@ -37,6 +37,13 @@ namespace SRMS.Api.Controllers
                     },
                     new
                     {
+                        route = "pos-management",
+                        name = _localizer[SharedResourcesKeys.PosManagement].Value,
+                        type = "link",
+                        icon = "point_of_sale"
+                    },
+                    new
+                    {
                         route = "customers",
                         name = "العملاء",
                         type = "link",
