@@ -18,7 +18,19 @@ namespace SRMS.Data.Entities
 
         //[Key]
         //[ForeignKey(nameof(PosSale))]
-        public int PosId { get; set; } 
+        public int? PosId { get; set; }
+
+        public int? BankId { get; set; }
+
+        public int? PaymentMethodId { get; set; }
+
+        [StringLength(32)]
+        public string PaymentType { get; set; } = "legacy";
+
+        public bool IsPaymentSimulated { get; set; }
+
+        [StringLength(100)]
+        public string? GatewayReference { get; set; }
 
         [Column(TypeName = "datetime")]
         public DateTime? PaymentDate { get; set; }

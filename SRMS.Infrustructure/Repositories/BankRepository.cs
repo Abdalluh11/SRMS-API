@@ -63,6 +63,24 @@ namespace SRMS.Infrustructure.Repositories
 
        }
 
+        public async Task<List<BankDto>> GetActiveBanksForMenuOrderAsync()
+        {
+            return await (from bank in _srmsDbContext.Banks
+                          join paymentMethod in _srmsDbContext.PaymentMethods
+                              on bank.PaymentMethodId equals paymentMethod.Id
+                          where !bank.IsDeleted && !paymentMethod.IsDeleted
+                          select new BankDto
+                          {
+                              BankId = bank.Id,
+                              SecretKey = bank.SecretKey,
+                              Balance = bank.Balance,
+                              AccountNumberBank = bank.AccountNumberBank,
+                              PaymentMethodId = bank.PaymentMethodId,
+                              Image = paymentMethod.ImageUrl,
+                              Name = paymentMethod.Name
+                          }).ToListAsync();
+        }
+
         public IQueryable<BankDto> GetQueryable()
         {
             return from b in _srmsDbContext.Banks
@@ -82,6 +100,5 @@ namespace SRMS.Infrustructure.Repositories
         }
     }
 }
-
 
 

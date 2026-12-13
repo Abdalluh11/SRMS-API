@@ -105,5 +105,10 @@ namespace SRMS.Core.Bases
                 Message = Message == " " ? _stringLocalizer[SharedResourcesKeys.Success] : Message
             };
         }
+
+        protected string Localize(string key)
+        {
+            return _stringLocalizer[key].Value;
+        }
     }
 }

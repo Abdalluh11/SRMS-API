@@ -1915,13 +1915,16 @@ namespace SRMS.Infrustructure.Migrations
                     b.Property<string>("DeletedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("DeliveryPersonId")
+                    b.Property<int?>("DeliveryPersonId")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("DiscountAmount")
                         .HasColumnType("decimal(18, 0)");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPaymentSimulated")
                         .HasColumnType("bit");
 
                     b.Property<decimal?>("NetAmount")
@@ -1996,7 +1999,7 @@ namespace SRMS.Infrustructure.Migrations
                     b.Property<DateTime?>("PaymentDate")
                         .HasColumnType("datetime");
 
-                    b.Property<int>("PosId")
+                    b.Property<int?>("PosId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -2004,6 +2007,24 @@ namespace SRMS.Infrustructure.Migrations
 
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BankId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PaymentMethodId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaymentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<bool>("IsPaymentSimulated")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("GatewayReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 

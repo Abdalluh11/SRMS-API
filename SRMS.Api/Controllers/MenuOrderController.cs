@@ -125,3 +125,36 @@
 
 //    }
 //}
+
+
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SRMS.Api.Base;
+using SRMS.Core.Features.OrderMenuCore.Commands.Models;
+using SRMS.Core.Features.KitchenDepartmetnCore.Queries.Modlels;
+
+namespace SRMS.Api.Controllers;
+
+[ApiController]
+[Authorize]
+public sealed class MenuOrderController : AppControllerBase
+{
+    [HttpGet("/MenuOrder/GetAllKitchenDeptName")]
+    public async Task<IActionResult> GetAllKitchenDeptName(CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(new GetKitchenDepartmentNameQueries(), cancellationToken);
+        return NewResult(result);
+    }
+
+    [HttpPost("/MenuOrder/SimulatePayment")]
+    public async Task<IActionResult> SimulatePayment([FromBody] SimulateMenuOrderPaymentCommand command)
+    {
+        command.CurrentUserId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)
+            ? userId
+            : null;
+
+        var result = await Mediator.Send(command);
+        return NewResult(result);
+    }
+}

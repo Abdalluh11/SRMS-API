@@ -289,4 +289,18 @@
 
   <data name="EmployeeMeals" xml:space="preserve"><value>Employee Meals</value></data>
   <data name="MenuOrder" xml:space="preserve"><value>Create Order &amp; Payment</value></data>
+  <data name="MenuOrderInvalidSource" xml:space="preserve"><value>The order source is invalid.</value></data>
+  <data name="MenuOrderItemsRequired" xml:space="preserve"><value>Add between 1 and 100 valid order items.</value></data>
+  <data name="MenuOrderPaymentsRequired" xml:space="preserve"><value>Select one payment option or split the amount between two options.</value></data>
+  <data name="MenuOrderInvalidItems" xml:space="preserve"><value>Order item or quantity data is invalid.</value></data>
+  <data name="MenuOrderUnavailableProductSize" xml:space="preserve"><value>A selected product size does not exist or is unavailable.</value></data>
+  <data name="MenuOrderInvalidSizePrice" xml:space="preserve"><value>The size does not match the product or has no valid price.</value></data>
+  <data name="MenuOrderAmountPrecisionExceeded" xml:space="preserve"><value>The order total exceeds the amount precision supported by the database.</value></data>
+  <data name="MenuOrderAmountMustBePositive" xml:space="preserve"><value>The order total must be greater than zero.</value></data>
+  <data name="MenuOrderInvalidPaymentAmount" xml:space="preserve"><value>Payment amounts must be positive whole numbers within the current database precision.</value></data>
+  <data name="MenuOrderDuplicatePaymentOption" xml:space="preserve"><value>The same payment option cannot be recorded twice for one order.</value></data>
+  <data name="MenuOrderPaymentTotalMismatch" xml:space="preserve"><value>The payment amounts must equal the order total calculated from the database.</value></data>
+  <data name="MenuOrderInvalidSplit" xml:space="preserve"><value>Splitting is only allowed between one bank option and one other option.</value></data>
+  <data name="MenuOrderPaymentOptionsUnavailable" xml:space="preserve"><value>Could not validate the payment options for this order.</value></data>
+  <data name="MenuOrderSelectedPaymentUnavailable" xml:space="preserve"><value>The selected payment option is unavailable for this order source or user.</value></data>
 </root>

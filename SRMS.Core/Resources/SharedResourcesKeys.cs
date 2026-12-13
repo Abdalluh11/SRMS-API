@@ -67,7 +67,20 @@ namespace SRMS.Core.Resources
 
         public const string MenuOrder = "MenuOrder";
 
-
+        public const string MenuOrderInvalidSource = "MenuOrderInvalidSource";
+        public const string MenuOrderItemsRequired = "MenuOrderItemsRequired";
+        public const string MenuOrderPaymentsRequired = "MenuOrderPaymentsRequired";
+        public const string MenuOrderInvalidItems = "MenuOrderInvalidItems";
+        public const string MenuOrderUnavailableProductSize = "MenuOrderUnavailableProductSize";
+        public const string MenuOrderInvalidSizePrice = "MenuOrderInvalidSizePrice";
+        public const string MenuOrderAmountPrecisionExceeded = "MenuOrderAmountPrecisionExceeded";
+        public const string MenuOrderAmountMustBePositive = "MenuOrderAmountMustBePositive";
+        public const string MenuOrderInvalidPaymentAmount = "MenuOrderInvalidPaymentAmount";
+        public const string MenuOrderDuplicatePaymentOption = "MenuOrderDuplicatePaymentOption";
+        public const string MenuOrderPaymentTotalMismatch = "MenuOrderPaymentTotalMismatch";
+        public const string MenuOrderInvalidSplit = "MenuOrderInvalidSplit";
+        public const string MenuOrderPaymentOptionsUnavailable = "MenuOrderPaymentOptionsUnavailable";
+        public const string MenuOrderSelectedPaymentUnavailable = "MenuOrderSelectedPaymentUnavailable";
 
     }
 }

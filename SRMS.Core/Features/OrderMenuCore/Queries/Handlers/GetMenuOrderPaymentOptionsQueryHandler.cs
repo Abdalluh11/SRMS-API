@@ -18,14 +18,14 @@ public sealed class GetMenuOrderPaymentOptionsQueryHandler(
         GetMenuOrderPaymentOptionsQuery request,
         CancellationToken cancellationToken)
     {
-        var source = request.Source.Trim().ToLowerInvariant();
+        var source = request.Source?.Trim().ToLowerInvariant();
         if (source is not ("cashier" or "session" or "online"))
         {
-            return BadRequest<MenuOrderPaymentOptionResponse>("مصدر الطلب غير معروف.");
+            return BadRequest<MenuOrderPaymentOptionResponse>(Localize(SharedResourcesKeys.MenuOrderInvalidSource));
         }
 
         var options = new List<MenuOrderPaymentOptionResponse>();
-        var banks = await repositories.bankRepository.GetBanksListAsync();
+        var banks = await repositories.bankRepository.GetActiveBanksForMenuOrderAsync();
         options.AddRange(banks
             .Where(bank => bank.BankId.HasValue && bank.PaymentMethodId.HasValue)
             .Select(bank => new MenuOrderPaymentOptionResponse
@@ -55,6 +55,7 @@ public sealed class GetMenuOrderPaymentOptionsQueryHandler(
         var assignments = await repositories.posCashierRepository.GetEntityListAsync();
         var activeAssignments = assignments
             .Where(assignment =>
+                !assignment.IsDeleted &&
                 (!assignment.StartDate.HasValue || assignment.StartDate.Value <= now) &&
                 (!assignment.EndDate.HasValue || assignment.EndDate.Value >= now))
             .ToList();
@@ -86,7 +87,7 @@ public sealed class GetMenuOrderPaymentOptionsQueryHandler(
             var selectedIds = selectedPosIds.ToHashSet();
             var pointOfSales = await repositories.posSaleRepository.GetEntityListAsync();
             options.AddRange(pointOfSales
-                .Where(pos => selectedIds.Contains(pos.Id) && !string.IsNullOrWhiteSpace(pos.Description))
+                .Where(pos => !pos.IsDeleted && selectedIds.Contains(pos.Id) && !string.IsNullOrWhiteSpace(pos.Description))
                 .OrderBy(pos => pos.Description)
                 .Select(pos => new MenuOrderPaymentOptionResponse
                 {

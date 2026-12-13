@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SRMS.Api.Base;
 using SRMS.Core.Features.OrderMenuCore.Queries.Models;
@@ -6,6 +7,7 @@ using SRMS.Core.Features.OrderMenuCore.Queries.Models;
 namespace SRMS.Api.Controllers;
 
 [ApiController]
+[Authorize]
 public sealed class MenuOrderPaymentOptionsController : AppControllerBase
 {
     [HttpGet("/MenuOrder/PaymentOptions")]
@@ -23,4 +25,5 @@ public sealed class MenuOrderPaymentOptionsController : AppControllerBase
 
         return NewResult(result);
     }
+
 }

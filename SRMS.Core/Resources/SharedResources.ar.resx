@@ -289,4 +289,18 @@
 
   <data name="EmployeeMeals" xml:space="preserve"><value>وجبات الموظفين</value></data>
   <data name="MenuOrder" xml:space="preserve"><value>إنشاء الطلب والدفع</value></data>
+  <data name="MenuOrderInvalidSource" xml:space="preserve"><value>مصدر الطلب غير معروف.</value></data>
+  <data name="MenuOrderItemsRequired" xml:space="preserve"><value>أضف من صنف واحد إلى 100 صنف صالح للطلب.</value></data>
+  <data name="MenuOrderPaymentsRequired" xml:space="preserve"><value>اختر طريقة دفع واحدة أو قسّم المبلغ بين طريقتين.</value></data>
+  <data name="MenuOrderInvalidItems" xml:space="preserve"><value>بيانات الأصناف أو الكميات غير صالحة.</value></data>
+  <data name="MenuOrderUnavailableProductSize" xml:space="preserve"><value>أحد المقاسات المحددة غير موجود أو غير متاح.</value></data>
+  <data name="MenuOrderInvalidSizePrice" xml:space="preserve"><value>المقاس لا يطابق المنتج أو لا يحتوي على سعر صالح.</value></data>
+  <data name="MenuOrderAmountPrecisionExceeded" xml:space="preserve"><value>إجمالي الطلب يتجاوز دقة المبالغ المدعومة في قاعدة البيانات.</value></data>
+  <data name="MenuOrderAmountMustBePositive" xml:space="preserve"><value>إجمالي الطلب يجب أن يكون أكبر من صفر.</value></data>
+  <data name="MenuOrderInvalidPaymentAmount" xml:space="preserve"><value>مبالغ الدفع يجب أن تكون موجبة وصحيحة وفق دقة قاعدة البيانات الحالية.</value></data>
+  <data name="MenuOrderDuplicatePaymentOption" xml:space="preserve"><value>لا يمكن تسجيل طريقة الدفع نفسها مرتين في الطلب.</value></data>
+  <data name="MenuOrderPaymentTotalMismatch" xml:space="preserve"><value>مجموع مبالغ الدفع يجب أن يساوي إجمالي الطلب المحسوب من قاعدة البيانات.</value></data>
+  <data name="MenuOrderInvalidSplit" xml:space="preserve"><value>يسمح بتقسيم المبلغ بين خيار بنكي وخيار آخر فقط.</value></data>
+  <data name="MenuOrderPaymentOptionsUnavailable" xml:space="preserve"><value>تعذّر التحقق من خيارات الدفع لهذا الطلب.</value></data>
+  <data name="MenuOrderSelectedPaymentUnavailable" xml:space="preserve"><value>طريقة الدفع المحددة غير متاحة لمصدر هذا الطلب أو للمستخدم الحالي.</value></data>
 </root>

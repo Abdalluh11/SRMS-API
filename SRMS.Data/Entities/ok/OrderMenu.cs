@@ -15,6 +15,8 @@ namespace SRMS.Data.Entities
         [StringLength(255)]
         public string PaymentStatus { get; set; } = string.Empty;
 
+        public bool IsPaymentSimulated { get; set; }
+
         [Column(TypeName = "datetime")]
         public DateTime? OrderDate { get; set; }
 
@@ -35,7 +37,7 @@ namespace SRMS.Data.Entities
 
 
         //[ForeignKey(nameof(DeliveryPerson))]
-        public int DeliveryPersonId { get; set; } 
+        public int? DeliveryPersonId { get; set; }
 
         // public bool? IsActive { get; set; }
 
