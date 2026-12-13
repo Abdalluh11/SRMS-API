@@ -94,8 +94,10 @@ public sealed class EmployeeCommandHandler : ResponseHandler,
         var result = await _employeeManagementService.SoftDeleteAsync(request.Id, cancellationToken);
         return result switch
         {
-            "Success" => Deleted<string>("تم تعطيل حساب الموظف وأرشفة سجله دون حذف البيانات المرتبطة."),
+            "Success" => Deleted<string>("تم حذف الموظف منطقيًا مع الاحتفاظ بالبيانات والسجلات المرتبطة."),
             "NotFound" => NotFound<string>("الموظف غير موجود أو محذوف سابقًا."),
+            "AccountBalanceNotZero" => BadRequest<string>("لا يمكن حذف الموظف؛ يجب أن يكون رصيد حسابه المحاسبي صفرًا أولًا."),
+            "AccountBalanceUnavailable" => BadRequest<string>("تعذر التحقق من رصيد حساب الموظف؛ لم يتم حذف الموظف."),
             _ => BadRequest<string>("تعذر حذف الموظف.")
         };
     }
