@@ -1,4 +1,4 @@
-﻿namespace SRMS.Core.Resources
+namespace SRMS.Core.Resources
 {
     public static class SharedResourcesKeys
     {
@@ -60,6 +60,7 @@
         public const string FailedToUploadImage = "FailedToUploadImage";
         public const string Products = "Products";
         public const string Sessions = "Sessions";
+        public const string EmployeeMeals = "EmployeeMeals";
 
 
     }

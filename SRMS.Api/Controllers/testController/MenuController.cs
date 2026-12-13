@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using SRMS.Core.Resources;
 
@@ -27,6 +27,13 @@ namespace SRMS.Api.Controllers
                         name = "الموظفون",
                         type = "link",
                         icon = "groups"
+                    },
+                    new
+                    {
+                        route = "employee-meal",
+                        name = _localizer[SharedResourcesKeys.EmployeeMeals].Value,
+                        type = "link",
+                        icon = "restaurant_menu"
                     },
                     new
                     {
