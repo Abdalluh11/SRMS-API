@@ -145,7 +145,7 @@ namespace SRMS.Api.Controllers
                     new
                     {
                         route = "kitchen-departments",
-                        name = "أقسام المطبخ",
+                        name = _localizer[SharedResourcesKeys.KitchenDepartments].Value,
                         type = "link",
                         icon = "restaurant"
                     }
