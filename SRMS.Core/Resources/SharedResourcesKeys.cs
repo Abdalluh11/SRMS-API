@@ -60,6 +60,7 @@
         public const string FailedToUploadImage = "FailedToUploadImage";
         public const string Products = "Products";
         public const string Sessions = "Sessions";
+        public const string KitchenDepartments = "KitchenDepartments";
 
 
     }

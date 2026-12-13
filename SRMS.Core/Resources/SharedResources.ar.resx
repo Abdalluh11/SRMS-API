@@ -283,5 +283,8 @@
   <data name="Suppliers" xml:space="preserve">
     <value>الموردين</value>
   </data>
+  <data name="KitchenDepartments" xml:space="preserve">
+    <value>أقسام المطابخ</value>
+  </data>
 
 </root>
