@@ -16,7 +16,7 @@ namespace SRMS.Service.Abstracts
         Task<UserPartyDetails?> GetByIdAsync(string userId);
       
         Task<List<UserPartyDetails>> GetCustomersAsync();
-        Task<List<UserPartyDetails>> GetSuppliersAsync();
+        Task<List<UserRespone>> GetSuppliersAsync();
         //Task<List<UserPartyDetails>> SearchAsync(string search);
         IQueryable<UserPartyDetails> GetQueryable();
     }

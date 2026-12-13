@@ -124,6 +124,17 @@ namespace SRMS.Service.Implementations
             var party = await _partyRepository.GetPartyByUserId(userId);
 
             if (party == null) return "Failed";
+
+            // Supplier deletion is already inside ApplicationUserService's transaction.
+            // Do not start a nested EF transaction for this child operation.
+            if (string.Equals(party.PartyType, "Supplier", StringComparison.OrdinalIgnoreCase))
+            {
+                var supplierResult = await CreatePartyChildren(party.PartyType).DeleteAsync(party.Id);
+                if (supplierResult != "Success") return "Failed";
+
+                return await _partyRepository.DeleteByIdAsync(party.Id) ? "Success" : "Failed";
+            }
+
             var trans = _partyRepository.BeginTransaction();
             try
             {
@@ -157,31 +168,52 @@ namespace SRMS.Service.Implementations
             if (party == null) return "Failed";
             
            
-            party.FirstName = newUser.FirstName! ?? party.FirstName;
-            party.MiddleName = newUser.MiddleName! ?? party.MiddleName;
-            party.LastName = newUser.LastName! ?? party.LastName;
+            party.FirstName = string.IsNullOrWhiteSpace(newUser.FirstName) ? party.FirstName : newUser.FirstName;
+            party.MiddleName = string.IsNullOrWhiteSpace(newUser.MiddleName) ? party.MiddleName : newUser.MiddleName;
+            party.LastName = string.IsNullOrWhiteSpace(newUser.LastName) ? party.LastName : newUser.LastName;
 
 
-            if(newUser.Phone != null)
+            if (!string.IsNullOrWhiteSpace(newUser.Phone))
             {
                 var phone = await _partiesPhoneRepository.GetByPartyId(party.Id);
-                if (phone == null) return "Failed";
-                phone.Phone = newUser.Phone;
-                var phoneResult = _partiesPhoneRepository.UpdateAsync(phone);
-                if (phoneResult == null) return "Failed";
+                if (phone == null)
+                {
+                    await _partiesPhoneRepository.AddAsync(new PartiesPhone
+                    {
+                        PartyId = party.Id,
+                        Phone = newUser.Phone
+                    });
+                }
+                else
+                {
+                    phone.Phone = newUser.Phone;
+                    await _partiesPhoneRepository.UpdateAsync(phone);
+                }
             }
 
-            if ((newUser.City != null) || (newUser.Street != null) || (newUser.ApartmentNumber != null) )
+            var hasAddressUpdate = !string.IsNullOrWhiteSpace(newUser.City)
+                || !string.IsNullOrWhiteSpace(newUser.Street)
+                || !string.IsNullOrWhiteSpace(newUser.ApartmentNumber);
+            if (hasAddressUpdate)
             {
                 var address = await _partiesAddressRepository.GetByPartyId(party.Id);
-                if (address == null) return "Failed";
-
-                address.City = newUser.City ?? address.City ;
-                address.Street = newUser.Street ?? address.Street;
-                address.ApartmentNumber = newUser.ApartmentNumber ?? address.ApartmentNumber ;
-
-                var addressResult = _partiesAddressRepository.UpdateAsync(address);
-                if (addressResult == null) return "Failed";
+                if (address == null)
+                {
+                    await _partiesAddressRepository.AddAsync(new PartiesAddress
+                    {
+                        PartyId = party.Id,
+                        City = newUser.City ?? string.Empty,
+                        Street = newUser.Street ?? string.Empty,
+                        ApartmentNumber = newUser.ApartmentNumber ?? string.Empty
+                    });
+                }
+                else
+                {
+                    if (!string.IsNullOrWhiteSpace(newUser.City)) address.City = newUser.City;
+                    if (!string.IsNullOrWhiteSpace(newUser.Street)) address.Street = newUser.Street;
+                    if (!string.IsNullOrWhiteSpace(newUser.ApartmentNumber)) address.ApartmentNumber = newUser.ApartmentNumber;
+                    await _partiesAddressRepository.UpdateAsync(address);
+                }
             }
 
             IUserConnector entity = CreatePartyChildren(newUser.PartyTypePos!);
@@ -205,8 +237,7 @@ namespace SRMS.Service.Implementations
             }
 
             party.PartyType = newUser.PartyTypePos ?? party.PartyType;
-            var resultParty = _partyRepository.UpdateAsync(party);
-            if (resultParty == null) return "Failed";
+            await _partyRepository.UpdateAsync(party);
             return "Success";
          
         }

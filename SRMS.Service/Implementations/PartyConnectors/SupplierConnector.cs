@@ -88,18 +88,13 @@ namespace SRMS.Service.Implementations
             var supplier = await _supplierRepository.GetSupplierByUserId(userId);
 
             if (supplier == null) return "Failed";
-            var trans = _supplierRepository.BeginTransaction();
-            try
-            {
-                await _supplierRepository.DeleteByIdAsync(supplier!.Id);
-                await trans.CommitAsync();
-                return "Success";
-            }
-            catch (Exception)
-            {
-                await trans.RollbackAsync();
-                return "Failed";
-            }
+
+            // ApplicationUserService owns the transaction for the complete user/party/supplier deletion.
+            var accountId = supplier.AccountId;
+            if (!await _supplierRepository.DeleteByIdAsync(supplier.Id)) return "Failed";
+            if (!await _accountRepository.DeleteByIdAsync(accountId)) return "Failed";
+
+            return "Success";
         }
 
        

@@ -100,6 +100,13 @@ namespace SRMS.Api.Controllers
                     },
                     new
                     {
+                        route = "suppliers",
+                        name = "suppliers",
+                        type = "link",
+                        icon = "local_shipping"
+                    },
+                    new
+                    {
                         route = "orders",
                         name = "الطلبات",
                         type = "link",

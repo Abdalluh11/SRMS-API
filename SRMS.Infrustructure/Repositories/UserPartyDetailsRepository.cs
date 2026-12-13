@@ -188,6 +188,27 @@ namespace SRMS.Infrustructure.Repositories
 
             return list;
         }
+
+        public async Task<List<UserRespone>> GetSuppliersAsync()
+        {
+            var list = new List<UserRespone>();
+
+            using var conn = new SqlConnection(_connectionString);
+            await conn.OpenAsync();
+
+            using var cmd = new SqlCommand(
+                "SELECT * FROM v_UserPartyDetails WHERE SupplierId IS NOT NULL",
+                conn);
+
+            using var reader = await cmd.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                list.Add(MapUser(reader));
+            }
+
+            return list;
+        }
         #endregion
 
 

@@ -1,5 +1,8 @@
 {
   "menu": {
-    "DepartmentEmployee": "إدارة أقسام الموظفين"
+
+    "DepartmentEmployee": "إدارة أقسام الموظفين",
+    "suppliers": "الموردين"
+
   }
 }

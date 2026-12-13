@@ -1,4 +1,6 @@
 ﻿using AutoMapper;
+using SRMS.Core.Features.SupplierCore.Queries.Responses;
+using SRMS.Data.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +12,7 @@ namespace SRMS.Core.Mapping.SupplierMapping
     public partial class SupplierProfile: Profile
     {
         public SupplierProfile() {
-            //GetAllSupplierQueryMapping();
+            CreateMap<UserRespone, GetAllSupplierResponse>();
         }
     }
 }
