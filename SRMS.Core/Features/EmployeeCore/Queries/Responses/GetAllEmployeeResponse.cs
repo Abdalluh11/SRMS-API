@@ -39,6 +39,7 @@ namespace SRMS.Core.Features.EmployeeCore.Queries.Responses
         public string? JobName { get; set; }
         public string? DepartmentName { get; set; }
         public int? AccountId { get; set; }
+        public int? DepartmentId { get; set; }
 
         // 7. Cashier
         public bool? LocalFlag { get; set; }
