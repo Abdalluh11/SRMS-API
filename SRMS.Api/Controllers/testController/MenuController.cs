@@ -137,6 +137,13 @@ namespace SRMS.Api.Controllers
                     },
                     new
                     {
+                        route = "menu-order",
+                        name = _localizer[SharedResourcesKeys.MenuOrder].Value,
+                        type = "link",
+                        icon = "point_of_sale"
+                    },
+                    new
+                    {
                         route = "kitchen",
                         name = "شاشة المطبخ",
                         type = "link",

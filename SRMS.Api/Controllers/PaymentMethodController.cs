@@ -2,6 +2,7 @@
 using SRMS.Api.Base;
 using SRMS.Data.DTOs;
 using SRMS.Core.Features.PaymentMethodCore.Commands.Models;
+using SRMS.Core.Features.PaymentMethodCore.Queries.Models;
 using SRMS.Api.HelperController;
 
 
@@ -12,6 +13,13 @@ namespace SRMS.Api.Controllers
     public class PaymentMethodsController(IImageClass imageClass) : AppControllerBase
     {
         private readonly IImageClass _imageClass= imageClass;
+
+        [HttpGet("/PaymentMethod/GetAll")]
+        public async Task<IActionResult> GetAll()
+        {
+            var result = await Mediator.Send(new GetPaymentMethodsQuery());
+            return NewResult(result);
+        }
 
         [HttpPost("/PaymentMethod/Add")]
         public async Task<IActionResult> Create([FromForm] PaymentMethodDto model)

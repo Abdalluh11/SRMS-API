@@ -65,6 +65,8 @@ namespace SRMS.Core.Resources
 
         public const string KitchenDepartments = "KitchenDepartments";
 
+        public const string MenuOrder = "MenuOrder";
+
 
 
     }

@@ -288,4 +288,5 @@
   </data>
 
   <data name="EmployeeMeals" xml:space="preserve"><value>وجبات الموظفين</value></data>
+  <data name="MenuOrder" xml:space="preserve"><value>إنشاء الطلب والدفع</value></data>
 </root>
