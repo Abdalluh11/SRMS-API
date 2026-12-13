@@ -1,14 +1,13 @@
 ﻿using SRMS.Data.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using SRMS.Service.Models;
 
-namespace SRMS.Service.Abstracts
+namespace SRMS.Service.Abstracts;
+
+public interface IKitchenService
 {
-    public interface IKitchenService
-    {
-        public  Task<string> AddAsync(UserDTOs user, int userId);
-    }
+    Task<List<KitchenManagementDto>> GetAllForManagementAsync(CancellationToken cancellationToken);
+    Task<KitchenManagementOptionsDto> GetManagementOptionsAsync(CancellationToken cancellationToken);
+    Task<KitchenOperationResult> CreateForManagementAsync(KitchenCreateDto request, CancellationToken cancellationToken);
+    Task<KitchenOperationResult> UpdateForManagementAsync(KitchenUpdateDto request, CancellationToken cancellationToken);
+    Task<KitchenOperationResult> DeleteForManagementAsync(int kitchenId, CancellationToken cancellationToken);
 }

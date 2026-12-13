@@ -58,6 +58,22 @@ namespace SRMS.Api.Controllers
                     },
                     new
                     {
+
+                        route = "departmentemployeecrud",
+                        name = "إدارة الأقسام",
+                        type = "link",
+                        icon = "dept"
+                    },
+                      new
+                    {
+                        route = "kitchen",
+                        name = "ادارة المطبخ",
+                        type = "link",
+                        icon = "kitchen"
+                    },
+                    new
+                    {
+
                         route = "bank",
                         name = "البنوك",
                         type = "link",

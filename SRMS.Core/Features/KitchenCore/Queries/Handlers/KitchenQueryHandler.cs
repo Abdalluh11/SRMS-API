@@ -1,51 +1,63 @@
-﻿//using AutoMapper;
-//using MediatR;
-//using Microsoft.Extensions.Localization;
-//using SRMS.Core.Bases;
-//using SRMS.Core.Features.EmployeeCore.Queries.Models;
-//using SRMS.Core.Features.EmployeeCore.Queries.Responses;
-//using SRMS.Core.Features.KitchenCore.Queries.Models;
-//using SRMS.Core.Features.KitchenCore.Queries.Responses;
-//using SRMS.Core.Resources;
-//using SRMS.Infrustructure.Abstracts;
-//using System;
-//using System.Collections.Generic;
-//using System.Linq;
-//using System.Text;
-//using System.Threading.Tasks;
+﻿using MediatR;
+using Microsoft.Extensions.Localization;
+using SRMS.Core.Bases;
+using SRMS.Core.Features.KitchenCore.Queries.Models;
+using SRMS.Core.Features.KitchenCore.Queries.Responses;
+using SRMS.Core.Resources;
+using SRMS.Service.Abstracts;
 
-//namespace SRMS.Core.Features.KitchenCore.Queries.Handlers
-//{
-//    public class KitchenQueryHandler : ResponseHandler,
-//        IRequestHandler<GetAllKitchenQuery, Response<GetAllKitchenResponse>>
-//    {
+namespace SRMS.Core.Features.KitchenCore.Queries.Handlers;
 
-//        #region Fields
-//        private readonly IStringLocalizer<SharedResources> _stringLocalizer;
-//        private readonly IUserViewRepository _userViewRepository;
-//        private readonly IMapper _mapper;
-//        #endregion
+public sealed class KitchenQueryHandler : ResponseHandler,
+    IRequestHandler<GetAllKitchenQuery, Response<GetAllKitchenResponse>>,
+    IRequestHandler<GetKitchenManagementOptionsQuery, Response<KitchenManagementOptionsResponse>>
+{
+    private readonly IKitchenService _kitchenService;
 
-//        #region Constructors
-//        public KitchenQueryHandler(IStringLocalizer<SharedResources> stringLocalizer,
-//                                    IMapper mapper,
-//                                    IUserViewRepository userViewRepository) : base(stringLocalizer)
-//        {
-//            _stringLocalizer = stringLocalizer;
-//            _userViewRepository = userViewRepository;
-//            _mapper = mapper;
-//        }
-//        #endregion
+    public KitchenQueryHandler(
+        IStringLocalizer<SharedResources> stringLocalizer,
+        IKitchenService kitchenService) : base(stringLocalizer)
+    {
+        _kitchenService = kitchenService;
+    }
 
-       
+    public async Task<Response<GetAllKitchenResponse>> Handle(
+        GetAllKitchenQuery request,
+        CancellationToken cancellationToken)
+    {
+        var kitchens = await _kitchenService.GetAllForManagementAsync(cancellationToken);
+        var response = kitchens.Select(kitchen => new GetAllKitchenResponse
+        {
+            Id = kitchen.Id,
+            Name = kitchen.Name,
+            Email = kitchen.Email,
+            Description = kitchen.Description,
+            ManagerId = kitchen.ManagerId,
+            ManagerName = kitchen.ManagerName,
+            SubInventoryId = kitchen.SubInventoryId,
+            SubInventoryName = kitchen.SubInventoryName,
+            IsActive = kitchen.IsActive
+        }).ToList();
 
-//        public async Task<Response<GetAllKitchenResponse>> Handle(GetAllKitchenQuery request, CancellationToken cancellationToken)
-//        {
-//            var result = await _userViewRepository.GetAllEmployee();
-//            List<GetAllKitchenResponse> employee = _mapper.Map<List<GetAllKitchenResponse>>(request);
-//            return Success<GetAllKitchenResponse>(employee);
-//        }
-//    }
+        return Success(response);
+    }
 
+    public async Task<Response<KitchenManagementOptionsResponse>> Handle(
+        GetKitchenManagementOptionsQuery request,
+        CancellationToken cancellationToken)
+    {
+        var options = await _kitchenService.GetManagementOptionsAsync(cancellationToken);
+        var response = new KitchenManagementOptionsResponse
+        {
+            KitchenRoleId = options.KitchenRoleId,
+            Managers = options.Managers.Select(manager => new KitchenManagerOptionResponse
+            {
+                Id = manager.Id,
+                Name = manager.Name,
+                IsActive = manager.IsActive
+            }).ToList()
+        };
 
-//}
+        return Success(new List<KitchenManagementOptionsResponse> { response });
+    }
+}

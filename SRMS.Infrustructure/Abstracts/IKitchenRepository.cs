@@ -1,16 +1,16 @@
-﻿using SRMS.Data.Entities;
+﻿using SRMS.Data.DTOs;
+using SRMS.Data.Entities;
 using SRMS.Infrustructure.InfrustructureBases;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace SRMS.Infrustructure.Abstracts
+namespace SRMS.Infrustructure.Abstracts;
+
+public interface IKitchenRepository : IBaseEntityGenericRepositoryAsync<Kitchen>
 {
-    public interface IKitchenRepository : IBaseEntityGenericRepositoryAsync<Kitchen>
-    {
-        Task<List<Kitchen>> GetEntityListAsync();
-        Task<Kitchen?> GetKitchenByUserId(int userId);
-    }
+    Task<List<Kitchen>> GetEntityListAsync();
+    Task<Kitchen?> GetKitchenByUserId(int userId);
+    Task<List<KitchenManagementDto>> GetAllForManagementAsync(CancellationToken cancellationToken);
+    Task<List<KitchenManagerOptionDto>> GetProductionManagerOptionsAsync(CancellationToken cancellationToken);
+    Task<bool> IsProductionManagerAsync(int managerId, CancellationToken cancellationToken);
+    Task<bool> HasKitchenDepartmentsAsync(int kitchenId, CancellationToken cancellationToken);
+    Task ArchiveKitchenAndInventoryAsync(Kitchen kitchen, CancellationToken cancellationToken);
 }

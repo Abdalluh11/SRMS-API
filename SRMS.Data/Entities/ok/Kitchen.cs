@@ -19,9 +19,9 @@ namespace SRMS.Data.Entities
 
 
         //[ForeignKey(nameof(ProductionManager))]              // 3
-        public int ManageId { get; set; } 
+        public int ManageId { get; set; }
 
-        [Column(TypeName = "text")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Description { get; set; } = string.Empty;
 
         // public bool? IsActive { get; set; }

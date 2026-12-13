@@ -25,6 +25,7 @@
     "kitchenDepartment": "kitchenDepartment",
     "menu": "Point of Sale",
     "product": "product",
+    "kitchen": "kitchen",
     "add-user": "add-user",
     "upload": "upload",
     "user": "user",

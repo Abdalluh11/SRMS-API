@@ -1,28 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace SRMS.Core.Features.KitchenCore.Queries.Responses;
 
-namespace SRMS.Core.Features.KitchenCore.Queries.Responses
+public sealed class GetAllKitchenResponse
 {
-    public class GetAllKitchenResponse
-    {
-
-        // 1. AspNetUsers
-        public int? UserId { get; set; }
-        public string? UserName { get; set; }
-        public string? Email { get; set; }
-        public string userType { get; set; } = string.Empty;
-        public bool? IsActive { get; set; }
-
-        // 2. Role
-        public string? RoleName { get; set; }
-
-
-        // 13. Kitchen
-        public int? InvenKitchen { get; set; }
-        public int? managedKitchen { get; set; }
-        public string? DescKitchen { get; set; }
-    }
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string Email { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
+    public int ManagerId { get; init; }
+    public string? ManagerName { get; init; }
+    public int SubInventoryId { get; init; }
+    public string? SubInventoryName { get; init; }
+    public bool IsActive { get; init; }
 }
