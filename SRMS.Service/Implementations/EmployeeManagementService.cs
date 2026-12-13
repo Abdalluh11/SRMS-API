@@ -101,6 +101,9 @@ public sealed class EmployeeManagementService : IEmployeeManagementService
 
     public async Task<string> SoftDeleteAsync(int employeeId, CancellationToken cancellationToken)
     {
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable, cancellationToken);
+
         var employee = await _dbContext.Employees
             .SingleOrDefaultAsync(item => item.Id == employeeId, cancellationToken);
         var user = await _dbContext.Users
@@ -108,6 +111,13 @@ public sealed class EmployeeManagementService : IEmployeeManagementService
 
         if (employee is null || user is null)
             return "NotFound";
+
+        var account = await _dbContext.Accounts
+            .SingleOrDefaultAsync(item => item.Id == employee.AccountId, cancellationToken);
+        if (account is null || !account.Balance.HasValue)
+            return "AccountBalanceUnavailable";
+        if (account.Balance.Value != 0m)
+            return "AccountBalanceNotZero";
 
         employee.IsDeleted = true;
         employee.DeletedAt = DateTime.UtcNow;
@@ -120,6 +130,7 @@ public sealed class EmployeeManagementService : IEmployeeManagementService
 
         // لا تُحذف الجهة أو الحساب أو سجلات الموظف الفرعية؛ قد تشير إليها بيانات تاريخية.
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return "Success";
     }
 }
