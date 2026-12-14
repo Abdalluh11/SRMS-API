@@ -44,7 +44,9 @@ public sealed class PosManagementService : IPosManagementService
             await _paymentMethodRepository.GetListAsync(),
             await _accountRepository.GetListAsync(),
             await _cashierRepository.GetListAsync(),
-            await _orderRepository.GetListAsync());
+            await _orderRepository.GetTableNoTracking()
+                .Select(order => new OrderChoice(order.Id, order.OrderDate, order.NetAmount))
+                .ToListAsync(cancellationToken));
     }
 
     public async Task<PosSale> CreatePosAsync(PosSaleCreateInput input, CancellationToken cancellationToken)
