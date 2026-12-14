@@ -38,9 +38,31 @@ public sealed class PosManagementService : IPosManagementService
     {
         cancellationToken.ThrowIfCancellationRequested();
         return new PosManagementData(
-            await _posRepository.GetListAsync(),
-            await _assignmentRepository.GetListAsync(),
-            await _paymentRepository.GetListAsync(),
+            await _posRepository.GetTableNoTracking()
+                .Select(pos => new PosSaleChoice(
+                    pos.Id,
+                    (int?)pos.PaymentMethodId ?? 0,
+                    (int?)pos.AccountId ?? 0,
+                    pos.Description,
+                    pos.Type))
+                .ToListAsync(cancellationToken),
+            await _assignmentRepository.GetTableNoTracking()
+                .Select(assignment => new PosCashierChoice(
+                    assignment.Id,
+                    (int?)assignment.CashierId ?? 0,
+                    (int?)assignment.PosId ?? 0,
+                    assignment.StartDate,
+                    assignment.EndDate))
+                .ToListAsync(cancellationToken),
+            await _paymentRepository.GetTableNoTracking()
+                .Select(payment => new OrderPaymentChoice(
+                    payment.Id,
+                    (int?)payment.OrderId ?? 0,
+                    (int?)payment.PosId ?? 0,
+                    payment.PaymentDate,
+                    payment.Description,
+                    payment.Amount))
+                .ToListAsync(cancellationToken),
             await _paymentMethodRepository.GetListAsync(),
             await _accountRepository.GetListAsync(),
             await _cashierRepository.GetListAsync(),

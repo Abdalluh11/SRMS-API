@@ -17,9 +17,9 @@ public interface IPosManagementService
 }
 
 public sealed record PosManagementData(
-    IReadOnlyList<PosSale> PosSales,
-    IReadOnlyList<PosCashier> Assignments,
-    IReadOnlyList<OrderPayVia> Payments,
+    IReadOnlyList<PosSaleChoice> PosSales,
+    IReadOnlyList<PosCashierChoice> Assignments,
+    IReadOnlyList<OrderPaymentChoice> Payments,
     IReadOnlyList<PaymentMethod> PaymentMethods,
     IReadOnlyList<Account> Accounts,
     IReadOnlyList<Cashier> Cashiers,
@@ -30,3 +30,6 @@ public sealed record PosSaleCreateInput(string Description, string Type);
 public sealed record PosCashierInput(int CashierId, int PosId, DateTime? StartDate, DateTime? EndDate);
 public sealed record OrderPaymentInput(int OrderId, int PosId, DateTime? PaymentDate, string Description, decimal Amount);
 public sealed record OrderChoice(int Id, DateTime? OrderDate, decimal? NetAmount);
+public sealed record PosSaleChoice(int Id, int PaymentMethodId, int AccountId, string Description, string Type);
+public sealed record PosCashierChoice(int Id, int CashierId, int PosId, DateTime? StartDate, DateTime? EndDate);
+public sealed record OrderPaymentChoice(int Id, int OrderId, int PosId, DateTime? PaymentDate, string Description, decimal Amount);
