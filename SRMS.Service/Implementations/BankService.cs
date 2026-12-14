@@ -35,72 +35,78 @@ namespace SRMS.Service.Implementations
         #endregion
         public async Task<string> AddAsync(BankDto bankDto)
         {
-        
-
-        PaymentMethod paymentMethod = new PaymentMethod();
-            if(bankDto.Name != null)
-                    paymentMethod.Name = bankDto.Name;
-            if (bankDto.Image != null)
+            using var transaction = _systemRepositoryManager.bankRepository.BeginTransaction();
+            try
             {
-                paymentMethod.ImageUrl = bankDto.Image;
+                var paymentMethod = await _systemRepositoryManager.paymentMethodRepository.AddAsync(new PaymentMethod
+                {
+                    Name = bankDto.Name ?? string.Empty,
+                    ImageUrl = bankDto.Image ?? string.Empty
+                });
+                var account = await _systemRepositoryManager.accountRepository.AddAsync(new Account
+                {
+                    ParentAccountId = null,
+                    Balance = 0,
+                    Name = bankDto.Name ?? string.Empty,
+                    Type = "Sub"
+                });
+                var bank = await _systemRepositoryManager.bankRepository.AddAsync(new Bank
+                {
+                    PaymentMethodId = paymentMethod.Id,
+                    SecretKey = bankDto.SecretKey ?? string.Empty,
+                    AccountNumberBank = account.Id.ToString(),
+                    Balance = 0
+                });
+                var posSale = await _systemRepositoryManager.posSaleRepository.AddAsync(new PosSale
+                {
+                    PaymentMethodId = paymentMethod.Id,
+                    AccountId = account.Id,
+                    Description = string.IsNullOrWhiteSpace(bankDto.Name) ? $"Bank {bank.Id}" : bankDto.Name.Trim(),
+                    Type = "online"
+                });
+
+                if (paymentMethod.Id <= 0 || account.Id <= 0 || bank.Id <= 0 || posSale.Id <= 0)
+                {
+                    await transaction.RollbackAsync();
+                    return "Failed";
+                }
+
+                await transaction.CommitAsync();
+                return "Success";
             }
-
-            bankDto.PaymentMethodId = paymentMethod.Id;
-
-            var resultPaymentMethod = await _systemRepositoryManager.paymentMethodRepository.AddAsync(paymentMethod);
-            if (resultPaymentMethod == null) return "Failed";
-
-            //public string SecretKey { get; set; } = string.Empty;
-            //public decimal Balance { get; set; }
-            //public string AccountNumberBank { get; set; } = string.Empty;
-            // public int bankId 
-
-            Account account = new Account();
-            var resultAccount = await _systemRepositoryManager.accountRepository.AddAsync(account);
-            if (resultAccount == null) return "Failed";
-
-            Bank bank = new Bank();
-            bank.PaymentMethodId = resultPaymentMethod.Id;
-            bank.SecretKey = bankDto.SecretKey ?? string.Empty;
-            bank.AccountNumberBank = resultAccount.Id.ToString();
-            bank.Balance = 0;
-
-            var resultBank = await _systemRepositoryManager.bankRepository.AddAsync(bank);
-            if (resultBank == null) return "Failed";
-
-            return "Success";
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<string> DeleteAsync(BankDto bank)
         {
-            var trans = _systemRepositoryManager.bankRepository.BeginTransaction();
-            bool valid = false;
+            using var trans = _systemRepositoryManager.bankRepository.BeginTransaction();
             try
             {
-                // check if bank.id  Or PaymentMethodId is null
-                if ((bank.BankId == null) || (bank.PaymentMethodId == null) || (bank.AccountNumberBank == null)) return "Failed";
+                if (bank.BankId == null || bank.PaymentMethodId == null || bank.AccountNumberBank == null)
+                    return "Failed";
+                if (!await _systemRepositoryManager.paymentMethodRepository.ExistsIdAsync(bank.PaymentMethodId.Value) ||
+                    !await _systemRepositoryManager.bankRepository.ExistsIdAsync(bank.BankId.Value))
+                    return "Failed";
 
-                // check find the bank.id in paymentmethod table
-                valid = await _systemRepositoryManager.paymentMethodRepository.ExistsIdAsync((int) bank.PaymentMethodId);
-                if (valid)
+                var posSale = _systemRepositoryManager.posSaleRepository.GetTableNoTracking()
+                    .FirstOrDefault(item => item.PaymentMethodId == bank.PaymentMethodId.Value);
+                if (posSale != null)
                 {
-                    // check find the bank.id in bank table
-                    valid = await _systemRepositoryManager.bankRepository.ExistsIdAsync((int)bank.BankId);
+                    var isInUse = _systemRepositoryManager.posCashierRepository.GetTableNoTracking().Any(item => item.PosId == posSale.Id) ||
+                                  _systemRepositoryManager.orderPayViaRepository.GetTableNoTracking().Any(item => item.PosId == posSale.Id);
+                    if (isInUse || !await _systemRepositoryManager.posSaleRepository.DeleteByIdAsync(posSale.Id))
+                        return "Failed";
                 }
 
-                // if not find in paymentMethod table OR bank table return Failed
-                if (!valid) return "Failed";
-
-
-                var resultAccount = await _systemRepositoryManager.accountRepository.DeleteByIdAsync(int.Parse(bank.AccountNumberBank));
-                if (!resultAccount) return "Failed";
-               
-                var resultPayment = await _systemRepositoryManager.paymentMethodRepository.DeleteByIdAsync((int) bank.PaymentMethodId);
-                if (!resultPayment) return "Failed";
-
-
-                var resultBank = await _systemRepositoryManager.bankRepository.DeleteByIdAsync((int) bank.BankId);
-                if (!resultBank) return "Failed";
+                if (!int.TryParse(bank.AccountNumberBank, out var accountId) ||
+                    !await _systemRepositoryManager.accountRepository.DeleteByIdAsync(accountId) ||
+                    !await _systemRepositoryManager.paymentMethodRepository.DeleteByIdAsync(bank.PaymentMethodId.Value) ||
+                    !await _systemRepositoryManager.bankRepository.DeleteByIdAsync(bank.BankId.Value))
+                    return "Failed";
 
                 await trans.CommitAsync();
                 return "Success";

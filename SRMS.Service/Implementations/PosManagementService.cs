@@ -47,15 +47,43 @@ public sealed class PosManagementService : IPosManagementService
             await _orderRepository.GetListAsync());
     }
 
-    public async Task<PosSale> CreatePosAsync(PosSaleInput input, CancellationToken cancellationToken)
+    public async Task<PosSale> CreatePosAsync(PosSaleCreateInput input, CancellationToken cancellationToken)
     {
-        ValidatePos(input);
-        await EnsureReferences(input, cancellationToken);
-        return await _posRepository.AddAsync(new PosSale
+        ValidateNewPos(input);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var transaction = _posRepository.BeginTransaction();
+        try
         {
-            PaymentMethodId = input.PaymentMethodId, AccountId = input.AccountId,
-            Description = input.Description.Trim(), Type = input.Type.Trim()
-        });
+            var description = input.Description.Trim();
+            var paymentMethod = await _paymentMethodRepository.AddAsync(new PaymentMethod
+            {
+                Name = description,
+                ImageUrl = string.Empty
+            });
+            var account = await _accountRepository.AddAsync(new Account
+            {
+                ParentAccountId = null,
+                Balance = 0,
+                Name = description,
+                Type = "Sub"
+            });
+            var posSale = await _posRepository.AddAsync(new PosSale
+            {
+                PaymentMethodId = paymentMethod.Id,
+                AccountId = account.Id,
+                Description = description,
+                Type = input.Type.Trim().ToLowerInvariant()
+            });
+
+            await transaction.CommitAsync(cancellationToken);
+            return posSale;
+        }
+        catch
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+            throw;
+        }
     }
 
     public async Task<PosSale?> UpdatePosAsync(int id, PosSaleInput input, CancellationToken cancellationToken)
@@ -184,7 +212,20 @@ public sealed class PosManagementService : IPosManagementService
     {
         if (input.PaymentMethodId <= 0 || input.AccountId <= 0 ||
             string.IsNullOrWhiteSpace(input.Description) || input.Description.Trim().Length > 255 ||
-            string.IsNullOrWhiteSpace(input.Type) || input.Type.Trim().Length > 255)
+            !IsPosType(input.Type))
             throw new ArgumentException("طريقة الدفع والحساب والوصف والنوع حقول مطلوبة، وبحد أقصى 255 حرفًا للوصف والنوع.");
     }
+
+    private static void ValidateNewPos(PosSaleCreateInput input)
+    {
+        if (string.IsNullOrWhiteSpace(input.Description) || input.Description.Trim().Length > 255 ||
+            (!string.Equals(input.Type?.Trim(), "local", StringComparison.OrdinalIgnoreCase) &&
+             !string.Equals(input.Type?.Trim(), "takeaway", StringComparison.OrdinalIgnoreCase)))
+            throw new ArgumentException("أدخل وصف نقطة البيع واختر نوعًا محليًا أو سفريًا.");
+    }
+
+    private static bool IsPosType(string? type) =>
+        string.Equals(type?.Trim(), "local", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(type?.Trim(), "takeaway", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(type?.Trim(), "online", StringComparison.OrdinalIgnoreCase);
 }

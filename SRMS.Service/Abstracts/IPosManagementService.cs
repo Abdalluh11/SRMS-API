@@ -5,7 +5,7 @@ namespace SRMS.Service.Abstracts;
 public interface IPosManagementService
 {
     Task<PosManagementData> GetDataAsync(CancellationToken cancellationToken);
-    Task<PosSale> CreatePosAsync(PosSaleInput input, CancellationToken cancellationToken);
+    Task<PosSale> CreatePosAsync(PosSaleCreateInput input, CancellationToken cancellationToken);
     Task<PosSale?> UpdatePosAsync(int id, PosSaleInput input, CancellationToken cancellationToken);
     Task<bool> DeletePosAsync(int id, CancellationToken cancellationToken);
     Task<PosCashier> CreateAssignmentAsync(PosCashierInput input, CancellationToken cancellationToken);
@@ -26,5 +26,6 @@ public sealed record PosManagementData(
     IReadOnlyList<OrderMenu> Orders);
 
 public sealed record PosSaleInput(int PaymentMethodId, int AccountId, string Description, string Type);
+public sealed record PosSaleCreateInput(string Description, string Type);
 public sealed record PosCashierInput(int CashierId, int PosId, DateTime? StartDate, DateTime? EndDate);
 public sealed record OrderPaymentInput(int OrderId, int PosId, DateTime? PaymentDate, string Description, decimal Amount);

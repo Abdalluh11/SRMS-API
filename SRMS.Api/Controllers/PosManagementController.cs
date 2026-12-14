@@ -17,7 +17,7 @@ public sealed class PosManagementController : ControllerBase
         Ok(await _service.GetDataAsync(cancellationToken));
 
     [HttpPost("/PosManagement/Pos")]
-    public Task<IActionResult> CreatePos([FromBody] PosSaleInput input, CancellationToken ct) => Execute(async () =>
+    public Task<IActionResult> CreatePos([FromBody] PosSaleCreateInput input, CancellationToken ct) => Execute(async () =>
         StatusCode(StatusCodes.Status201Created, await _service.CreatePosAsync(input, ct)));
 
     [HttpPut("/PosManagement/Pos/{id:int}")]
