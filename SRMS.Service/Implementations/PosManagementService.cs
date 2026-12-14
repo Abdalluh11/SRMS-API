@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SRMS.Data.Entities;
 using SRMS.Infrustructure.Abstracts;
 using SRMS.Infrustructure.InfrustructureBases;
@@ -15,6 +16,7 @@ public sealed class PosManagementService : IPosManagementService
     private readonly IAccountRepository _accountRepository;
     private readonly ICashierRepository _cashierRepository;
     private readonly IGenericRepositoryAsync<OrderMenu> _orderRepository;
+    private readonly ILogger<PosManagementService> _logger;
 
     public PosManagementService(
         IPosSaleRepository posRepository,
@@ -23,7 +25,8 @@ public sealed class PosManagementService : IPosManagementService
         IPaymentMethodRepository paymentMethodRepository,
         IAccountRepository accountRepository,
         ICashierRepository cashierRepository,
-        IGenericRepositoryAsync<OrderMenu> orderRepository)
+        IGenericRepositoryAsync<OrderMenu> orderRepository,
+        ILogger<PosManagementService> logger)
     {
         _posRepository = posRepository;
         _assignmentRepository = assignmentRepository;
@@ -32,52 +35,60 @@ public sealed class PosManagementService : IPosManagementService
         _accountRepository = accountRepository;
         _cashierRepository = cashierRepository;
         _orderRepository = orderRepository;
+        _logger = logger;
     }
 
     public async Task<PosManagementData> GetDataAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return new PosManagementData(
-            await _posRepository.GetTableNoTracking()
+        var posSales = await LoadDataAsync(nameof(PosManagementData.PosSales), _posRepository.GetTableNoTracking()
                 .Select(pos => new PosSaleChoice(
                     (int?)pos.Id ?? 0,
                     (int?)pos.PaymentMethodId ?? 0,
                     (int?)pos.AccountId ?? 0,
                     pos.Description,
-                    pos.Type))
-                .ToListAsync(cancellationToken),
-            await _assignmentRepository.GetTableNoTracking()
+                    pos.Type)), cancellationToken);
+        var assignments = await LoadDataAsync(nameof(PosManagementData.Assignments), _assignmentRepository.GetTableNoTracking()
                 .Select(assignment => new PosCashierChoice(
                     (int?)assignment.Id ?? 0,
                     (int?)assignment.CashierId ?? 0,
                     (int?)assignment.PosId ?? 0,
                     assignment.StartDate,
-                    assignment.EndDate))
-                .ToListAsync(cancellationToken),
-            await _paymentRepository.GetTableNoTracking()
+                    assignment.EndDate)), cancellationToken);
+        var payments = await LoadDataAsync(nameof(PosManagementData.Payments), _paymentRepository.GetTableNoTracking()
                 .Select(payment => new OrderPaymentChoice(
                     (int?)payment.Id ?? 0,
                     (int?)payment.OrderId ?? 0,
                     (int?)payment.PosId ?? 0,
                     payment.PaymentDate,
                     payment.Description,
-                    payment.Amount))
-                .ToListAsync(cancellationToken),
-            await _paymentMethodRepository.GetTableNoTracking()
-                .Select(method => new PaymentMethodOption((int?)method.Id ?? 0, method.Name))
-                .ToListAsync(cancellationToken),
-            await _accountRepository.GetTableNoTracking()
-                .Select(account => new AccountOption((int?)account.Id ?? 0, account.Name))
-                .ToListAsync(cancellationToken),
-            await _cashierRepository.GetTableNoTracking()
+                    payment.Amount)), cancellationToken);
+        var paymentMethods = await LoadDataAsync(nameof(PosManagementData.PaymentMethods), _paymentMethodRepository.GetTableNoTracking()
+                .Select(method => new PaymentMethodOption((int?)method.Id ?? 0, method.Name)), cancellationToken);
+        var accounts = await LoadDataAsync(nameof(PosManagementData.Accounts), _accountRepository.GetTableNoTracking()
+                .Select(account => new AccountOption((int?)account.Id ?? 0, account.Name)), cancellationToken);
+        var cashiers = await LoadDataAsync(nameof(PosManagementData.Cashiers), _cashierRepository.GetTableNoTracking()
                 .Select(cashier => new CashierOption(
                     (int?)cashier.Id ?? 0,
                     (bool?)cashier.TakeAwayFlag ?? false,
-                    (bool?)cashier.LocalFlag ?? false))
-                .ToListAsync(cancellationToken),
-            await _orderRepository.GetTableNoTracking()
-                .Select(order => new OrderChoice((int?)order.Id ?? 0, order.OrderDate, order.NetAmount))
-                .ToListAsync(cancellationToken));
+                    (bool?)cashier.LocalFlag ?? false)), cancellationToken);
+        var orders = await LoadDataAsync(nameof(PosManagementData.Orders), _orderRepository.GetTableNoTracking()
+                .Select(order => new OrderChoice((int?)order.Id ?? 0, order.OrderDate, order.NetAmount)), cancellationToken);
+
+        return new PosManagementData(posSales, assignments, payments, paymentMethods, accounts, cashiers, orders);
+    }
+
+    private async Task<List<T>> LoadDataAsync<T>(string dataSetName, IQueryable<T> query, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await query.ToListAsync(cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Failed to load POS management data set {DataSetName}", dataSetName);
+            throw;
+        }
     }
 
     public async Task<PosSale> CreatePosAsync(PosSaleCreateInput input, CancellationToken cancellationToken)
