@@ -20,9 +20,9 @@ public sealed record PosManagementData(
     IReadOnlyList<PosSaleChoice> PosSales,
     IReadOnlyList<PosCashierChoice> Assignments,
     IReadOnlyList<OrderPaymentChoice> Payments,
-    IReadOnlyList<PaymentMethod> PaymentMethods,
-    IReadOnlyList<Account> Accounts,
-    IReadOnlyList<Cashier> Cashiers,
+    IReadOnlyList<PaymentMethodOption> PaymentMethods,
+    IReadOnlyList<AccountOption> Accounts,
+    IReadOnlyList<CashierOption> Cashiers,
     IReadOnlyList<OrderChoice> Orders);
 
 public sealed record PosSaleInput(int PaymentMethodId, int AccountId, string Description, string Type);
@@ -33,3 +33,6 @@ public sealed record OrderChoice(int Id, DateTime? OrderDate, decimal? NetAmount
 public sealed record PosSaleChoice(int Id, int PaymentMethodId, int AccountId, string Description, string Type);
 public sealed record PosCashierChoice(int Id, int CashierId, int PosId, DateTime? StartDate, DateTime? EndDate);
 public sealed record OrderPaymentChoice(int Id, int OrderId, int PosId, DateTime? PaymentDate, string Description, decimal Amount);
+public sealed record PaymentMethodOption(int Id, string Name);
+public sealed record AccountOption(int Id, string Name);
+public sealed record CashierOption(int Id, bool TakeAwayFlag, bool LocalFlag);

@@ -40,7 +40,7 @@ public sealed class PosManagementService : IPosManagementService
         return new PosManagementData(
             await _posRepository.GetTableNoTracking()
                 .Select(pos => new PosSaleChoice(
-                    pos.Id,
+                    (int?)pos.Id ?? 0,
                     (int?)pos.PaymentMethodId ?? 0,
                     (int?)pos.AccountId ?? 0,
                     pos.Description,
@@ -48,7 +48,7 @@ public sealed class PosManagementService : IPosManagementService
                 .ToListAsync(cancellationToken),
             await _assignmentRepository.GetTableNoTracking()
                 .Select(assignment => new PosCashierChoice(
-                    assignment.Id,
+                    (int?)assignment.Id ?? 0,
                     (int?)assignment.CashierId ?? 0,
                     (int?)assignment.PosId ?? 0,
                     assignment.StartDate,
@@ -56,18 +56,27 @@ public sealed class PosManagementService : IPosManagementService
                 .ToListAsync(cancellationToken),
             await _paymentRepository.GetTableNoTracking()
                 .Select(payment => new OrderPaymentChoice(
-                    payment.Id,
+                    (int?)payment.Id ?? 0,
                     (int?)payment.OrderId ?? 0,
                     (int?)payment.PosId ?? 0,
                     payment.PaymentDate,
                     payment.Description,
                     payment.Amount))
                 .ToListAsync(cancellationToken),
-            await _paymentMethodRepository.GetListAsync(),
-            await _accountRepository.GetListAsync(),
-            await _cashierRepository.GetListAsync(),
+            await _paymentMethodRepository.GetTableNoTracking()
+                .Select(method => new PaymentMethodOption((int?)method.Id ?? 0, method.Name))
+                .ToListAsync(cancellationToken),
+            await _accountRepository.GetTableNoTracking()
+                .Select(account => new AccountOption((int?)account.Id ?? 0, account.Name))
+                .ToListAsync(cancellationToken),
+            await _cashierRepository.GetTableNoTracking()
+                .Select(cashier => new CashierOption(
+                    (int?)cashier.Id ?? 0,
+                    (bool?)cashier.TakeAwayFlag ?? false,
+                    (bool?)cashier.LocalFlag ?? false))
+                .ToListAsync(cancellationToken),
             await _orderRepository.GetTableNoTracking()
-                .Select(order => new OrderChoice(order.Id, order.OrderDate, order.NetAmount))
+                .Select(order => new OrderChoice((int?)order.Id ?? 0, order.OrderDate, order.NetAmount))
                 .ToListAsync(cancellationToken));
     }
 
